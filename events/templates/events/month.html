@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ month_start|date:"F Y" }}</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 70rem; margin: 1.5rem auto; padding: 0 1rem; }
+    .nav { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1rem; }
+    .nav h1 { margin: 0; font-size: 1.5rem; }
+    table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+    th { padding: .4rem; background: #f3f3f3; border: 1px solid #ccc; }
+    td { height: 6.5rem; vertical-align: top; border: 1px solid #ccc; padding: .25rem; }
+    td.other-month { background: #fafafa; color: #aaa; }
+    td.today { background: #fff8d6; }
+    .daynum { display: flex; justify-content: space-between; font-size: .85rem; }
+    .daynum a { text-decoration: none; color: #666; }
+    .entry { display: block; font-size: .75rem; margin-top: .15rem; padding: 0 .25rem; background: #e6eefc; border-radius: .25rem; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; text-decoration: none; color: #123; }
+    .entry.task { background: #e8f5e9; font-style: italic; }
+    .entry.done { text-decoration: line-through; color: #777; }
+  </style>
+</head>
+<body>
+  <div class="nav">
+    <a href="{% url 'month_view_for' prev_month.year prev_month.month %}">&larr; {{ prev_month|date:"F" }}</a>
+    <h1>{{ month_start|date:"F Y" }}</h1>
+    <a href="{% url 'month_view_for' next_month.year next_month.month %}">{{ next_month|date:"F" }} &rarr;</a>
+  </div>
+
+  <p>
+    <a href="{% url 'month_view' %}">Today</a> |
+    <a href="{% url 'item_list' %}">List view</a> |
+    <a href="{% url 'item_create' %}">+ Add item</a>
+  </p>
+
+  <table>
+    <thead>
+      <tr>
+        {% for name in weekdays %}
+          <th>{{ name }}</th>
+        {% endfor %}
+      </tr>
+    </thead>
+    <tbody>
+      {% for week in grid %}
+        <tr>
+          {% for day in week %}
+            <td class="{% if not day.in_month %}other-month{% endif %} {% if day.is_today %}today{% endif %}">
+              <div class="daynum">
+                <span>{{ day.date.day }}</span>
+                <a href="{% url 'item_create' %}?date={{ day.date|date:'Y-m-d' }}" title="Add item on this day">+</a>
+              </div>
+              {% for item in day.items %}
+                <a class="entry {% if item.type == 'task' %}task{% endif %} {% if item.status == 'done' %}done{% endif %}" href="{% url 'item_update' item.pk %}">
+                  {% if not item.all_day %}{{ item.start_time|time:"g:i A" }} {% endif %}{{ item.title }}
+                </a>
+              {% endfor %}
+            </td>
+          {% endfor %}
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</body>
+</html>

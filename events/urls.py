@@ -3,4 +3,9 @@ from . import views
 
 urlpatterns = [
     path("", views.item_list, name="item_list"),
+    path("calendar/", views.month_view, name="month_view"),
+    path("calendar/<int:year>/<int:month>/", views.month_view, name="month_view_for"),
+    path("add/", views.item_create, name="item_create"),
+    path("<int:pk>/edit/", views.item_update, name="item_update"),
+    path("<int:pk>/delete/", views.item_delete, name="item_delete"),
 ]

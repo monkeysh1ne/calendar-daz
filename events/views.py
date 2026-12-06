@@ -1,7 +1,91 @@
-from django.shortcuts import render
+import calendar
+from datetime import date, timedelta
+
+from django.http import Http404
+from django.utils import timezone
+
+from django.shortcuts import render, redirect, get_object_or_404
+from .forms import ItemForm
 from .models import Item
 
 
 def item_list(request):
     items = Item.objects.select_related("category")
     return render(request, "events/item_list.html", {"items": items})
+
+
+def item_create(request):
+    form = ItemForm(request.POST or None, initial={"date": request.GET.get("date")})
+    if form.is_valid():
+        form.save()
+        return redirect("item_list")
+    return render(
+        request, "events/item_form.html", {"form": form, "heading": "Add item"}
+    )
+
+
+def item_update(request, pk):
+    item = get_object_or_404(Item, pk=pk)
+    form = ItemForm(request.POST or None, instance=item)
+    if form.is_valid():
+        form.save()
+        return redirect("item_list")
+    return render(
+        request, "events/item_form.html", {"form": form, "heading": "Edit item"}
+    )
+
+
+def item_delete(request, pk):
+    item = get_object_or_404(Item, pk=pk)
+    if request.method == "POST":
+        item.delete()
+        return redirect("item_list")
+    return render(request, "events/item_confirm_delete.html", {"item": item})
+
+
+def month_view(request, year=None, month=None):
+    today = timezone.localdate()
+    year = year or today.year
+    month = month or today.month
+    if not (1 <= month <= 12 and 1900 <= year <= 2100):
+        raise Http404("Month out of range")
+
+    # Weeks start on Monday (firstweekday=0). Each week is 7 date objects,
+    # including leading/trailing days from neighbouring months.
+    weeks = calendar.Calendar(firstweekday=0).monthdatescalendar(year, month)
+    first_shown = weeks[0][0]
+    last_shown = weeks[-1][-1]
+
+    # One query for everything visible, then sort items into days.
+    items = Item.objects.select_related("category").filter(
+        date__range=(first_shown, last_shown)
+    )
+    by_date = {}
+    for item in items:
+        by_date.setdefault(item.date, []).append(item)
+
+    grid = [
+        [
+            {
+                "date": d,
+                "in_month": d.month == month,
+                "is_today": d == today,
+                "items": by_date.get(d, []),
+            }
+            for d in week
+        ]
+        for week in weeks
+    ]
+
+    month_start = date(year, month, 1)
+    prev_month = month_start - timedelta(days=1)
+    next_month = (month_start + timedelta(days=32)).replace(day=1)
+
+    context = {
+        "grid": grid,
+        "month_start": month_start,
+        "prev_month": prev_month,
+        "next_month": next_month,
+        "weekdays": ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
+    }
+    return render(request, "events/month.html", context)

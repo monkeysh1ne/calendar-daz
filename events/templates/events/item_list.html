@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Calendar-Daz</title>
+    <style>
+      body {
+        font-family: system-ui, sans-serif;
+        max-width: 40rem;
+        margin: 2rem auto;
+        padding: 0 1rem;
+      }
+      h2 {
+        margin-top: 1.5rem;
+        border-bottom: 1px solid #ccc;
+      }
+      .time {
+        color: #555;
+        margin-right: 0.5rem;
+      }
+      .task {
+        font-style: italic;
+      }
+      .done {
+        text-decoration: line-through;
+        color: #888;
+      }
+      .category {
+        font-size: 0.85rem;
+        background: #eee;
+        padding: 0 0.4rem;
+        border-radius: 0.3rem;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Calendar-Daz</h1>
+    <p><a href="{% url 'item_create' %}">+ Add item</a></p>
+
+    {% regroup items by date as day_list %} {% for day in day_list %}
+    <h2>{{ day.grouper|date:"l j F Y" }}</h2>
+    <ul>
+      {% for item in day.list %}
+      <li
+        class="{% if item.type == 'task' %}task{% endif %} {% if item.status == 'done' %}done{% endif %}"
+      >
+        <span class="time">
+          {% if item.all_day %} All day {% else %} {{ item.start_time|time:"g:iA " }} – {{ item.end_time|time:"g:iA" }} {% endif %}
+        </span>
+        {{ item.title }} {% if item.category %}<span class="category">{{ item.category.name }}</span>{% endif %}
+        <a href="{% url 'item_update' item.pk %}">Edit</a>
+        <a href="{% url 'item_delete' item.pk %}">Delete</a>
+      </li>
+      {% endfor %}
+    </ul>
+    {% empty %}
+    <p>Nothing scheduled yet. Add items in the <a href="/admin/">admin</a>.</p>
+    {% endfor %}
+  </body>
+</html>
