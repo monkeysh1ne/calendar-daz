@@ -36,7 +36,8 @@
   </head>
   <body>
     <h1>Calendar-Daz</h1>
-    <p><a href="{% url 'item_create' %}">+ Add item</a></p>
+    <p><a href="{% url 'item_create' %}">+ Add item | </a><a href="{% url 'month_view' %}">Month view</a></p>
+    
 
     {% regroup items by date as day_list %} {% for day in day_list %}
     <h2>{{ day.grouper|date:"l j F Y" }}</h2>
