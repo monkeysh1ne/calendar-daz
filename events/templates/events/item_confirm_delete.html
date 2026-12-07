@@ -4,8 +4,14 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Delete item</title>
-  <style>
+  <style> 
+    .danger {
+    background: #ff0000;
+    padding: 3px;
+    border: 3px solid black;
+    }
     body { font-family: system-ui, sans-serif; max-width: 40rem; margin: 2rem auto; padding: 0 1rem; }
+    .danger
   </style>
 </head>
 <body>
@@ -13,7 +19,7 @@
   <p>{{ item.date }}: {{ item.title }}</p>
   <form method="post">
     {% csrf_token %}
-    <button type="submit">Yes, delete</button>
+    <button type="submit" class="danger">Yes, delete</button>
     <a href="{% url 'item_list' %}">Cancel</a>
   </form>
 </body>

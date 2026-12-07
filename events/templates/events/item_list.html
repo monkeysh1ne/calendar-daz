@@ -5,6 +5,17 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Calendar-Daz</title>
     <style>
+      a {
+        text-decoration: none;
+        background-color: #058dee;
+        color: #000;
+        border-radius: 10%;
+        border: solid 2px black;
+        padding: 3px;
+      }
+      a:hover {
+        text-decoration: underline;
+      }
       body {
         font-family: system-ui, sans-serif;
         max-width: 40rem;
@@ -36,7 +47,7 @@
   </head>
   <body>
     <h1>Calendar-Daz</h1>
-    <p><a href="{% url 'item_create' %}">+ Add item | </a><a href="{% url 'month_view' %}">Month view</a></p>
+    <p><a href="{% url 'item_create' %}">+ Add item</a><a href="{% url 'month_view' %}">Month view</a></p>
     
 
     {% regroup items by date as day_list %} {% for day in day_list %}
