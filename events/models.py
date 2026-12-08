@@ -18,6 +18,7 @@ class Item(models.Model):
 
     type = models.CharField(max_length=5, choices=TYPE_CHOICES, default="event")
     title = models.CharField(max_length=200)
+    location = models.TextField(blank=True)
     notes = models.TextField(blank=True)
     category = models.ForeignKey(
         Category, null=True, blank=True, on_delete=models.SET_NULL

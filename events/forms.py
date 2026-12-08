@@ -9,6 +9,7 @@ class ItemForm(forms.ModelForm):
         fields = [
             "type",
             "title",
+            "location",
             "notes",
             "category",
             "date",
