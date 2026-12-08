@@ -1,3 +1,4 @@
+from django.contrib.auth.decorators import login_required
 import calendar
 from datetime import date, timedelta
 
@@ -9,11 +10,13 @@ from .forms import ItemForm
 from .models import Item
 
 
+@login_required
 def item_list(request):
     items = Item.objects.select_related("category")
     return render(request, "events/item_list.html", {"items": items})
 
 
+@login_required
 def item_create(request):
     form = ItemForm(request.POST or None, initial={"date": request.GET.get("date")})
     if form.is_valid():
@@ -24,6 +27,7 @@ def item_create(request):
     )
 
 
+@login_required
 def item_update(request, pk):
     item = get_object_or_404(Item, pk=pk)
     form = ItemForm(request.POST or None, instance=item)
@@ -35,6 +39,7 @@ def item_update(request, pk):
     )
 
 
+@login_required
 def item_delete(request, pk):
     item = get_object_or_404(Item, pk=pk)
     if request.method == "POST":
@@ -43,6 +48,7 @@ def item_delete(request, pk):
     return render(request, "events/item_confirm_delete.html", {"item": item})
 
 
+@login_required
 def month_view(request, year=None, month=None):
     today = timezone.localdate()
     year = year or today.year
