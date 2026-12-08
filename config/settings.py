@@ -11,6 +11,7 @@ https://docs.djangoproject.com/en/6.1/ref/settings/
 """
 
 from pathlib import Path
+import os
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -19,13 +20,17 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/6.1/howto/deployment/checklist/
 
-# SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = "django-insecure-ac2g*5_h332k@*@rtv(lc98q1c5!nqo#=3*7il3f^y(89qyx&a"
+# Production is switched on by setting DJANGO_SECRET_KEY in the server's environment.
+PRODUCTION = "DJANGO_SECRET_KEY" in os.environ
 
-# SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+if PRODUCTION:
+    SECRET_KEY = os.environ["DJANGO_SECRET_KEY"]
+    DEBUG = False
+else:
+    SECRET_KEY = "dev-only-key-not-for-production"
+    DEBUG = True
 
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = [h for h in os.environ.get("DJANGO_ALLOWED_HOSTS", "").split(",") if h]
 
 
 # Application definition
@@ -130,3 +135,9 @@ MAILERS = {
 LOGIN_URL = "login"
 LOGIN_REDIRECT_URL = "month_view"
 LOGOUT_REDIRECT_URL = "login"
+
+STATIC_ROOT = BASE_DIR / "staticfiles"
+
+if PRODUCTION:
+    SESSION_COOKIE_SECURE = True
+    CSRF_COOKIE_SECURE = True
