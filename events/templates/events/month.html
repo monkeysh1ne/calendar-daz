@@ -1,13 +1,12 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{{ month_start|date:"F Y" }}</title>
+{% extends "events/base.html" %}
+
+{% block title %}{{ month_start|date:"F Y" }}{% endblock %}
+
+{% block extra_head %}
   <style>
-    body { font-family: system-ui, sans-serif; max-width: 70rem; margin: 1.5rem auto; padding: 0 1rem; }
-    .nav { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1rem; }
-    .nav h1 { margin: 0; font-size: 1.5rem; }
+    body { max-width: 70rem; }
+    .month-nav { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1rem; }
+    .month-nav h1 { margin: 0; font-size: 1.5rem; }
     table { width: 100%; border-collapse: collapse; table-layout: fixed; }
     th { padding: .4rem; background: #f3f3f3; border: 1px solid #ccc; }
     td { height: 6.5rem; vertical-align: top; border: 1px solid #ccc; padding: .25rem; }
@@ -19,19 +18,14 @@
     .entry.task { background: #e8f5e9; font-style: italic; }
     .entry.done { text-decoration: line-through; color: #777; }
   </style>
-</head>
-<body>
-  <div class="nav">
+{% endblock %}
+
+{% block content %}
+  <div class="month-nav">
     <a href="{% url 'month_view_for' prev_month.year prev_month.month %}">&larr; {{ prev_month|date:"F" }}</a>
     <h1>{{ month_start|date:"F Y" }}</h1>
     <a href="{% url 'month_view_for' next_month.year next_month.month %}">{{ next_month|date:"F" }} &rarr;</a>
   </div>
-
-  <p>
-    <a href="{% url 'month_view' %}">Today</a> |
-    <a href="{% url 'item_list' %}">List view</a> |
-    <a href="{% url 'item_create' %}">+ Add item</a>
-  </p>
 
   <table>
     <thead>
@@ -61,5 +55,4 @@
       {% endfor %}
     </tbody>
   </table>
-</body>
-</html>
+{% endblock %}

@@ -1,18 +1,17 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{{ heading }}</title>
+{% extends "events/base.html" %}
+
+{% block title %}{{ heading }}{% endblock %}
+
+{% block extra_head %}
   <style>
-    body { font-family: system-ui, sans-serif; max-width: 40rem; margin: 2rem auto; padding: 0 1rem; }
     p { margin: .8rem 0; }
     label { display: block; font-weight: 600; }
     input[type=text], textarea, select, input[type=date], input[type=time] { width: 100%; padding: .4rem; box-sizing: border-box; }
     .errorlist { color: #b00020; padding-left: 1rem; }
   </style>
-</head>
-<body>
+{% endblock %}
+
+{% block content %}
   <h1>{{ heading }}</h1>
   <form method="post">
     {% csrf_token %}
@@ -20,7 +19,10 @@
     <button type="submit">Save</button>
     <a href="{% url 'item_list' %}">Cancel</a>
   </form>
-    <script>
+{% endblock %}
+
+{% block scripts %}
+  <script>
     const allDay = document.getElementById("id_all_day");
     const timeRows = [
       document.getElementById("id_start_time").closest("p"),
@@ -36,5 +38,4 @@
     allDay.addEventListener("change", updateTimeFields);
     updateTimeFields();
   </script>
-</body>
-</html>
+{% endblock %}

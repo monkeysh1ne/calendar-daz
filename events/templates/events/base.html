@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Calendar-Daz{% endblock %}</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 40rem; margin: 1.5rem auto; padding: 0 1rem; }
+    nav { display: flex; gap: 1rem; padding-bottom: .5rem; margin-bottom: 1rem; border-bottom: 1px solid #ccc; }
+    nav a { text-decoration: none; }
+  </style>
+  {% block extra_head %}{% endblock %}
+</head>
+<body>
+  <nav>
+    <a href="{% url 'month_view' %}">Calendar</a>
+    <a href="{% url 'item_list' %}">List</a>
+    <a href="{% url 'item_create' %}">+ Add item</a>
+  </nav>
+
+  {% block content %}{% endblock %}
+
+  {% block scripts %}{% endblock %}
+</body>
+</html>
