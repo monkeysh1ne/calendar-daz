@@ -29,7 +29,7 @@
             {% endif %}
           </span>
           {{ item.title }}
-          {% if item.category %}<span class="category">{{ item.category.name }}</span>{% endif %}
+          {% if item.category %}<span class="category" {% if item.category.color %}style="background: {{ item.category.color }};"{% endif %}>{{ item.category.name }}</span>{% endif %}
           <a href="{% url 'item_update' item.pk %}">Edit</a>
           <a href="{% url 'item_delete' item.pk %}">Delete</a>
         </li>

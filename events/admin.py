@@ -1,9 +1,23 @@
+from django import forms
 from django.contrib import admin
 from .models import Category, Item
 
 
+from django import forms
+from django.contrib import admin
+from .models import Category, Item
+
+
+class CategoryAdminForm(forms.ModelForm):
+    class Meta:
+        model = Category
+        fields = "__all__"
+        widgets = {"color": forms.TextInput(attrs={"type": "color"})}
+
+
 @admin.register(Category)
 class CategoryAdmin(admin.ModelAdmin):
+    form = CategoryAdminForm
     list_display = ("name", "color")
 
 

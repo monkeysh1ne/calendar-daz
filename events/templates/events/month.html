@@ -45,7 +45,7 @@
                 <a href="{% url 'item_create' %}?date={{ day.date|date:'Y-m-d' }}" title="Add item on this day">+</a>
               </div>
               {% for item in day.items %}
-                <a class="entry {% if item.type == 'task' %}task{% endif %} {% if item.status == 'done' %}done{% endif %}" href="{% url 'item_update' item.pk %}">
+                <a class="entry {% if item.type == 'task' %}task{% endif %} {% if item.status == 'done' %}done{% endif %}" {% if item.category.color %}style="background: {{ item.category.color }};"{% endif %} href="{% url 'item_update' item.pk %}">
                   {% if not item.all_day %}{{ item.start_time|time:"g:i A" }} {% endif %}{{ item.title }}
                 </a>
               {% endfor %}
