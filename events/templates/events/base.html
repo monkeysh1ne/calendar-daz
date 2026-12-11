@@ -4,7 +4,6 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-yEPZ7jP9S0QKiUQ0m3jjsO4ProIW7wvR9gXkI7JOGa2XVsw53Yke2bsdkBbjmmiX" crossorigin="anonymous">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">  
   <title>{% block title %}Calendar-Daz{% endblock %}</title>
   <style>
     body { font-family: system-ui, sans-serif; max-width: 40rem; margin: 1.5rem auto; padding: 0 1rem; }
@@ -14,45 +13,31 @@
   {% block extra_head %}{% endblock %}
 </head>
 <body>
-  <nav class="navbar lg:navbar-expand bg-1 fg-2">
+  <nav class="navbar sticky-top navbar-expand navbar-light bg-light">
     {% if user.is_authenticated %}
     <div class="container-fluid">
       <button class="btn-icon navbar-toggler" type="button" data-bs-toggle="drawer" data-bs-target="#navbarNavMenu" aria-controls="navbarNavMenu" aria-label="Toggle navigation">
         <span class="navbar-toggler-icon" aria-hidden="true"></span>
       </button>
-      <dialog class="drawer drawer-end" id="navbarNavMenu" aria-labelledby="navbarNavMenuLabel">
-        <div class="drawer-header">
-          <h5 class="drawer-title" id="navbarNavMenuLabel">Menu</h5>
-          <button type="button" class="btn-close" data-bs-dismiss="drawer" aria-label="Close"></button>
-        </div>
-        <div class="drawer-body">
-          <ul class="navbar-nav">
-            <li class="nav-item">
-              <a class="nav-link active" aria-content="page" href="#">
-              Home
-              </a>
-            <li class="nav-item">
-                <a class="nav-link" href="{% url 'month_view' %}"><i class="bi bi-calendar-x-fill"></i> Calendar</a>
+      <div class="collapse navbar-collapse" id="navbarSupportedContent">
+        <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+          <li class="nav-item dropdown">
+            <a class="nav-link dropdown-toggle" href="#" id="navbarDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+            Menu
+          </a>
+          <ul class="dropdown-menu" aria-labelledby="navbarDropdown">
+            <li>
+              <a class="dropdown-item" href="{% url 'month_view' %}"><i class="bi bi-calendar-x-fill"></i> Calendar</a>
             </li>
-            <li class="nav-item">
-                <a class="nav-link" href="{% url 'item_list' %}"><i class="bi bi-list"></i> List</a>
+            <li>
+              <a class="dropdown-item" href="{% url 'item_list' %}"><i class="bi bi-list"></i> List</a>
             </li>
-            <li class="nav-item">
-                <a class="nav-link" href="{% url 'item_create' %}"><i class="bi bi-plus"></i> Add item</a>
-            </li>
-            <li class="nav-item">
-              <button class="nav-link" type="button" data-bs-toggle="menu" aria-expanded="false">
-                Menu link
-              </button>
-              <div class="menu">
-                <a class="menu-item" href="#">Action</a>
-                <a class="menu-item" href="#">Another action</a>
-                <a class="menu-item" href="#">Something else here</a>
-              </div>
+            <li>
+              <a class="dropdown-item" href="{% url 'item_create' %}"><i class="bi bi-plus"></i> Add item</a>
             </li>
             <li>
               {% if user.is_staff %}
-                <a class="nav-link" href="{% url 'admin:index' %}"><i class="bi-file-earmark-lock2"></i> Admin</a>
+                <a class="dropdown-item" href="{% url 'admin:index' %}"><i class="bi-file-earmark-lock2"></i> Admin</a>
               {% endif %}
             </li>
           </ul>
@@ -64,7 +49,16 @@
     </form>
     {% endif %}
   </nav>
+
+
+
+
+
+
+
+
   {% block content %}{% endblock %}
+
   {% block scripts %}
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/js/bootstrap.bundle.min.js" integrity="sha384-WyOxWvTyr1QaMPfiPJSv76iReVthorl5uWlFtZPyK0IEB0hGzo9y5Bp9mYanr8Bu" crossorigin="anonymous"></script>
   {% endblock %}
