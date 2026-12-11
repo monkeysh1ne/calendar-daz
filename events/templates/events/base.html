@@ -13,6 +13,13 @@
   {% block extra_head %}{% endblock %}
 </head>
 <body>
+
+
+
+
+
+
+
   <nav class="navbar sticky-top navbar-expand navbar-light bg-light">
     {% if user.is_authenticated %}
     <div class="container-fluid">
@@ -27,17 +34,17 @@
           </a>
           <ul class="dropdown-menu" aria-labelledby="navbarDropdown">
             <li>
-              <a class="dropdown-item" href="{% url 'month_view' %}"><i class="bi bi-calendar-x-fill"></i> Calendar</a>
+            <a class="dropdown-item" href="{% url 'month_view' %}">Calendar</a>
+           </li>
+           <li>
+             <a class="dropdown-item" href="{% url 'item_list' %}">List</a>
             </li>
             <li>
-              <a class="dropdown-item" href="{% url 'item_list' %}"><i class="bi bi-list"></i> List</a>
-            </li>
-            <li>
-              <a class="dropdown-item" href="{% url 'item_create' %}"><i class="bi bi-plus"></i> Add item</a>
+             <a class="dropdown-item" href="{% url 'item_create' %}">+ Add item</a>
             </li>
             <li>
               {% if user.is_staff %}
-                <a class="dropdown-item" href="{% url 'admin:index' %}"><i class="bi-file-earmark-lock2"></i> Admin</a>
+                <a class="dropdown-item" href="{% url 'admin:index' %}">Admin</a>
               {% endif %}
             </li>
           </ul>
