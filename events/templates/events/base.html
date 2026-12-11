@@ -4,6 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-yEPZ7jP9S0QKiUQ0m3jjsO4ProIW7wvR9gXkI7JOGa2XVsw53Yke2bsdkBbjmmiX" crossorigin="anonymous">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">  
   <title>{% block title %}Calendar-Daz{% endblock %}</title>
   <style>
     body { font-family: system-ui, sans-serif; max-width: 40rem; margin: 1.5rem auto; padding: 0 1rem; }
@@ -13,13 +14,6 @@
   {% block extra_head %}{% endblock %}
 </head>
 <body>
-
-
-
-
-
-
-
   <nav class="navbar sticky-top navbar-expand navbar-light bg-light">
     {% if user.is_authenticated %}
     <div class="container-fluid">
@@ -34,17 +28,17 @@
           </a>
           <ul class="dropdown-menu" aria-labelledby="navbarDropdown">
             <li>
-            <a class="dropdown-item" href="{% url 'month_view' %}">Calendar</a>
-           </li>
-           <li>
-             <a class="dropdown-item" href="{% url 'item_list' %}">List</a>
+              <a class="dropdown-item" href="{% url 'month_view' %}"><i class="bi bi-calendar-x-fill"></i> Calendar</a>
             </li>
             <li>
-             <a class="dropdown-item" href="{% url 'item_create' %}">+ Add item</a>
+              <a class="dropdown-item" href="{% url 'item_list' %}"><i class="bi bi-list"></i> List</a>
+            </li>
+            <li>
+              <a class="dropdown-item" href="{% url 'item_create' %}"><i class="bi bi-plus"></i> Add item</a>
             </li>
             <li>
               {% if user.is_staff %}
-                <a class="dropdown-item" href="{% url 'admin:index' %}">Admin</a>
+                <a class="dropdown-item" href="{% url 'admin:index' %}"><i class="bi-file-earmark-lock2"></i> Admin</a>
               {% endif %}
             </li>
           </ul>
@@ -57,16 +51,7 @@
     </div>
     {% endif %}
   </nav>
-
-
-
-
-
-
-
-
   {% block content %}{% endblock %}
-
   {% block scripts %}
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/js/bootstrap.bundle.min.js" integrity="sha384-WyOxWvTyr1QaMPfiPJSv76iReVthorl5uWlFtZPyK0IEB0hGzo9y5Bp9mYanr8Bu" crossorigin="anonymous"></script>
   {% endblock %}
