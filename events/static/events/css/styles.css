@@ -1,0 +1,31 @@
+@import url('https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,100..900;1,100..900&display=swap');
+
+body {
+  font-family: Roboto, sans-serif;
+}
+
+.container-nav {
+  max-width: 60%;
+}
+
+img {
+  max-width: 150px;
+  width: 100%;
+}
+
+.nav-link {
+  font-weight: 600;
+  color: #000;
+}
+
+.navbar-toggler:focus {
+  box-shadow: none;
+}
+
+.navbar-toggler .bi,
+.offcanvas-header .oncanvas-header .bi {
+  font-size: 1.75rem;
+}
+
+@media (min-width: 992px) {
+}
