@@ -7,7 +7,7 @@
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-yEPZ7jP9S0QKiUQ0m3jjsO4ProIW7wvR9gXkI7JOGa2XVsw53Yke2bsdkBbjmmiX" crossorigin="anonymous">
   <link rel="stylesheet" href="{% static 'events/css/styles.css' %}">
-  <title>{% block title %}Calendar-Daz{% endblock %}</title>
+  <title>{% block title %}{{ SITE_NAME }}{% endblock %}</title>
   {% block extra_head %}{% endblock %}
 </head>
 <body>
@@ -16,22 +16,24 @@
     <div class="container px-4">
       <h5 class="offcanvas-title">Menu</h5>
         <button class="navbar-toggler border-0" type="button" data-bs-toggle="offcanvas" data-bs-target="#top-navbar" aria-controls="top-navbar" aria-label="Open menu">
-          <div class="oncanvas-header">          <i class="bi bi-grid"></i>
+          <div class="oncanvas-header">
+            <i class="bi bi-grid"></i>
         </button>
     </div>
 
       <div class="offcanvas offcanvas-end" tabindex="-1" id="top-navbar" aria-labelledby="top-navbar-label">
         <div class="offcanvas-header">
-          <h5 class="offcanvas-title" id="top-navbar-label">Menu</h5>
+          <h5 class="offcanvas-title px-2" id="top-navbar-label">Menu</h5>
           <button type="button" class="btn border-0 p-0" data-bs-dismiss="offcanvas" aria-label="Close menu">
             <i class="bi bi-x-circle"></i>
           </button>
         </div>
+        <!--Navigation Items-->
         <div class="offcanvas-body">
           <ul class="navbar-nav ms-lg-auto">
             <li class="nav-item"><a class="nav-link" href="{% url 'month_view' %}">Calendar</a></li>
             <li class="nav-item"><a class="nav-link" href="{% url 'item_list' %}">List</a></li>
-            <li class="nav-item"><a class="nav-link" href="{% url 'item_create' %}">+ Add item</a></li>
+            <li class="nav-item"><a class="nav-link" href="{% url 'item_create' %}">Add item</a></li>
             {% if user.is_staff %}
               <li class="nav-item"><a class="nav-link" href="{% url 'admin:index' %}">Admin</a></li>
             {% endif %}

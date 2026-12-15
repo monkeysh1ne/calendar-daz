@@ -67,6 +67,7 @@ TEMPLATES = [
                 "django.template.context_processors.request",
                 "django.contrib.auth.context_processors.auth",
                 "django.contrib.messages.context_processors.messages",
+                "events.context_processors.site_info",
             ],
         },
     },
@@ -141,3 +142,6 @@ STATIC_ROOT = BASE_DIR / "staticfiles"
 if PRODUCTION:
     SESSION_COOKIE_SECURE = True
     CSRF_COOKIE_SECURE = True
+
+SITE_NAME = "Calendar-Daz"
+SITE_OWNER = "Daz"

@@ -13,7 +13,7 @@
 {% endblock %}
 
 {% block content %}
-  <h1>Calendar-Daz: Schedule</h1>
+  <h1>{{ SITE_NAME }}: Schedule View</h1>
 
   {% regroup items by date as day_list %}
   {% for day in day_list %}
