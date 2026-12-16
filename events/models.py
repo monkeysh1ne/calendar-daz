@@ -1,9 +1,31 @@
 from django.db import models
+from django.conf import settings
+
+
+class Client(models.Model):
+    owner = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="clients"
+    )
+    name = models.CharField(max_length=200)
+    notes = models.TextField(blank=True)
+
+    class Meta:
+        ordering = ["name"]
+
+    def __str__(self):
+        return self.name
 
 
 class Category(models.Model):
     name = models.CharField(max_length=100)
     color = models.CharField(max_length=20, blank=True)
+    owner = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="categories",
+        null=True,
+        blank=True,
+    )
 
     class Meta:
         verbose_name_plural = "categories"
@@ -29,6 +51,9 @@ class Item(models.Model):
     end_time = models.TimeField(null=True, blank=True)
     status = models.CharField(max_length=4, choices=STATUS_CHOICES, default="open")
     created_at = models.DateTimeField(auto_now_add=True)
+    client = models.ForeignKey(
+        Client, on_delete=models.CASCADE, related_name="items", null=True, blank=True
+    )
 
     class Meta:
         ordering = ["date", "start_time"]
