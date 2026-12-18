@@ -1,5 +1,4 @@
 from django import forms
-from .models import Item
 from .models import Category, Client, Item
 
 
@@ -51,3 +50,10 @@ class ItemForm(forms.ModelForm):
                     "The end time must be after the start time."
                 )
         return cleaned
+
+
+class CategoryForm(forms.ModelForm):
+    class Meta:
+        model = Category
+        fields = ["name", "color"]
+        widgets = {"color": forms.TextInput(attrs={"type": "color"})}

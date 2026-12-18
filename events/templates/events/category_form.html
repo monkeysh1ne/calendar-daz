@@ -1,0 +1,15 @@
+{% extends "events/base.html" %}
+
+{% block title %}{{ heading }}{% endblock %}
+
+{% block content %}
+  <div class="container py-4">
+    <h1 class="h3">{{ heading }}</h1>
+    <form method="post">
+      {% csrf_token %}
+      {{ form.as_p }}
+      <button type="submit" class="btn btn-primary">Save</button>
+      <a class="btn btn-outline-secondary" href="{% url 'category_list' %}">Cancel</a>
+    </form>
+  </div>
+{% endblock %}

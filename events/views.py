@@ -6,8 +6,8 @@ from django.http import Http404
 from django.utils import timezone
 
 from django.shortcuts import render, redirect, get_object_or_404
-from .forms import ItemForm
-from .models import Item
+from .forms import CategoryForm, ItemForm
+from .models import Category, Item
 
 
 @login_required
@@ -102,3 +102,45 @@ def month_view(request, year=None, month=None):
         "weekdays": ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
     }
     return render(request, "events/month.html", context)
+
+
+@login_required
+def category_list(request):
+    categories = Category.objects.filter(owner=request.user).order_by("name")
+    return render(request, "events/category_list.html", {"categories": categories})
+
+
+@login_required
+def category_create(request):
+    form = CategoryForm(request.POST or None, initial={"color": "#cfe2ff"})
+    if form.is_valid():
+        category = form.save(commit=False)
+        category.owner = request.user
+        category.save()
+        return redirect("category_list")
+    return render(
+        request, "events/category_form.html", {"form": form, "heading": "Add category"}
+    )
+
+
+@login_required
+def category_update(request, pk):
+    category = get_object_or_404(Category, pk=pk, owner=request.user)
+    form = CategoryForm(request.POST or None, instance=category)
+    if form.is_valid():
+        form.save()
+        return redirect("category_list")
+    return render(
+        request, "events/category_form.html", {"form": form, "heading": "Edit category"}
+    )
+
+
+@login_required
+def category_delete(request, pk):
+    category = get_object_or_404(Category, pk=pk, owner=request.user)
+    if request.method == "POST":
+        category.delete()
+        return redirect("category_list")
+    return render(
+        request, "events/category_confirm_delete.html", {"category": category}
+    )

@@ -1,0 +1,13 @@
+{% extends "events/base.html" %}
+{% load static %}
+
+{% block title %}Page not found{% endblock %}
+
+{% block content %}
+  <div class="container py-5 text-center">
+    <img src="{% static 'events/img/404_img_lost_map_reading.png' %}" alt="error 404 Page not found image" class="img-fluid mb-4" style="max-width: 320px;">
+    <h1>Page not found</h1>
+    <p>That page doesn't exist, or it doesn't belong to your account.</p>
+    <a class="btn btn-primary" href="{% url 'month_view' %}">Back to the calendar</a>
+  </div>
+{% endblock %}

@@ -1,0 +1,16 @@
+{% extends "events/base.html" %}
+
+{% block title %}Delete category{% endblock %}
+
+{% block content %}
+  <div class="container py-4">
+    <h1 class="h3">Delete this category?</h1>
+    <p>{{ category.name }}</p>
+    <p class="text-muted">Items using it won't be deleted. They'll simply have no category.</p>
+    <form method="post">
+      {% csrf_token %}
+      <button type="submit" class="btn btn-danger">Yes, delete</button>
+      <a class="btn btn-outline-secondary" href="{% url 'category_list' %}">Cancel</a>
+    </form>
+  </div>
+{% endblock %}

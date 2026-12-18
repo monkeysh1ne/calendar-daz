@@ -28,9 +28,13 @@ if PRODUCTION:
     DEBUG = False
 else:
     SECRET_KEY = "dev-only-key-not-for-production"
-    DEBUG = True
+    DEBUG = os.environ.get("DJANGO_DEBUG", "1") != "0"
 
-ALLOWED_HOSTS = [h for h in os.environ.get("DJANGO_ALLOWED_HOSTS", "").split(",") if h]
+ALLOWED_HOSTS = [
+    h
+    for h in os.environ.get("DJANGO_ALLOWED_HOSTS", "127.0.0.1,localhost").split(",")
+    if h
+]
 
 
 # Application definition

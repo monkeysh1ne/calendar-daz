@@ -1,0 +1,29 @@
+{% extends "events/base.html" %}
+
+{% block title %}Categories{% endblock %}
+
+{% block content %}
+  <div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <h1 class="h3 mb-0">Categories</h1>
+      <a class="btn btn-primary btn-sm" href="{% url 'category_create' %}">+ Add category</a>
+    </div>
+
+    <ul class="list-group">
+      {% for category in categories %}
+        <li class="list-group-item d-flex justify-content-between align-items-center">
+          <span>
+            <span class="d-inline-block rounded me-2" style="width: 1rem; height: 1rem; background: {{ category.color }};"></span>
+            {{ category.name }}
+          </span>
+          <span>
+            <a class="btn btn-sm btn-outline-secondary" href="{% url 'category_update' category.pk %}">Edit</a>
+            <a class="btn btn-sm btn-outline-danger" href="{% url 'category_delete' category.pk %}">Delete</a>
+          </span>
+        </li>
+      {% empty %}
+        <li class="list-group-item">No categories yet. Add one to colour-code your items.</li>
+      {% endfor %}
+    </ul>
+  </div>
+{% endblock %}
