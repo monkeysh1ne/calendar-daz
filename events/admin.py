@@ -5,7 +5,7 @@ from .models import Category, Item
 
 from django import forms
 from django.contrib import admin
-from .models import Category, Item
+from .models import Category, Client, Item
 
 
 class CategoryAdminForm(forms.ModelForm):
@@ -18,12 +18,20 @@ class CategoryAdminForm(forms.ModelForm):
 @admin.register(Category)
 class CategoryAdmin(admin.ModelAdmin):
     form = CategoryAdminForm
-    list_display = ("name", "color")
+    list_display = ("name", "color", "owner")
+
+
+@admin.register(Client)
+class ClientAdmin(admin.ModelAdmin):
+    list_display = ("name", "owner")
+    list_filter = ("owner",)
+    search_fields = ("name",)
 
 
 @admin.register(Item)
 class ItemAdmin(admin.ModelAdmin):
     list_display = (
+        "client",
         "title",
         "type",
         "date",
@@ -33,5 +41,5 @@ class ItemAdmin(admin.ModelAdmin):
         "category",
         "status",
     )
-    list_filter = ("type", "category", "status", "date")
+    list_filter = ("type", "category", "status", "date", "client")
     search_fields = ("title", "notes")

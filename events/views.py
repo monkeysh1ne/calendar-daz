@@ -12,13 +12,19 @@ from .models import Item
 
 @login_required
 def item_list(request):
-    items = Item.objects.select_related("category")
+    items = Item.objects.filter(client__owner=request.user).select_related(
+        "category", "client"
+    )
     return render(request, "events/item_list.html", {"items": items})
 
 
 @login_required
 def item_create(request):
-    form = ItemForm(request.POST or None, initial={"date": request.GET.get("date")})
+    form = ItemForm(
+        request.POST or None,
+        initial={"date": request.GET.get("date")},
+        user=request.user,
+    )
     if form.is_valid():
         form.save()
         return redirect("item_list")
@@ -29,8 +35,8 @@ def item_create(request):
 
 @login_required
 def item_update(request, pk):
-    item = get_object_or_404(Item, pk=pk)
-    form = ItemForm(request.POST or None, instance=item)
+    item = get_object_or_404(Item, pk=pk, client__owner=request.user)
+    form = ItemForm(request.POST or None, instance=item, user=request.user)
     if form.is_valid():
         form.save()
         return redirect("item_list")
@@ -41,7 +47,7 @@ def item_update(request, pk):
 
 @login_required
 def item_delete(request, pk):
-    item = get_object_or_404(Item, pk=pk)
+    item = get_object_or_404(Item, pk=pk, client__owner=request.user)
     if request.method == "POST":
         item.delete()
         return redirect("item_list")
@@ -63,8 +69,9 @@ def month_view(request, year=None, month=None):
     last_shown = weeks[-1][-1]
 
     # One query for everything visible, then sort items into days.
-    items = Item.objects.select_related("category").filter(
-        date__range=(first_shown, last_shown)
+    items = Item.objects.select_related("category", "client").filter(
+        client__owner=request.user,
+        date__range=(first_shown, last_shown),
     )
     by_date = {}
     for item in items:

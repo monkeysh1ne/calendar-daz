@@ -1,13 +1,17 @@
 {% extends "events/base.html" %}
-
+<link rel="stylesheet" href="events/static/events/css/styles.css">
 {% block title %}Log in{% endblock %}
 
 {% block content %}
+<div class="container py-4">
   <h1>Log in</h1>
-  <form method="post">
-    {% csrf_token %}
-    {{ form.as_p }}
-    <input type="hidden" name="next" value="{{ next }}">
-    <button type="submit">Log in</button>
-  </form>
+    <form method="post">
+      {% csrf_token %}
+      {{ form.as_p }}
+      <input type="hidden" name="next" value="{{ next }}">
+      <button type="submit" class="btn btn-primary">
+        Log in
+      </button>
+    </form>
+  </div>
 {% endblock %}

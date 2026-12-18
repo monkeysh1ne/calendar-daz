@@ -1,66 +1,23 @@
-from django.db import models
-from django.conf import settings
+#!/usr/bin/env python
+"""Django's command-line utility for administrative tasks."""
+
+import os
+import sys
 
 
-class Client(models.Model):
-    owner = models.ForeignKey(
-        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="clients"
-    )
-    name = models.CharField(max_length=200)
-    notes = models.TextField(blank=True)
-
-    class Meta:
-        ordering = ["name"]
-
-    def __str__(self):
-        return self.name
-
-
-class Category(models.Model):
-    name = models.CharField(max_length=100)
-    color = models.CharField(max_length=20, blank=True)
-    owner = models.ForeignKey(
-        settings.AUTH_USER_MODEL,
-        on_delete=models.CASCADE,
-        related_name="categories",
-        null=True,
-        blank=True,
-    )
-
-    class Meta:
-        verbose_name_plural = "categories"
-
-    def __str__(self):
-        return self.name
+def main():
+    """Run administrative tasks."""
+    os.environ.setdefault("DJANGO_SETTINGS_MODULE", "config.settings")
+    try:
+        from django.core.management import execute_from_command_line
+    except ImportError as exc:
+        raise ImportError(
+            "Couldn't import Django. Are you sure it's installed and "
+            "available on your PYTHONPATH environment variable? Did you "
+            "forget to activate a virtual environment?"
+        ) from exc
+    execute_from_command_line(sys.argv)
 
 
-class Item(models.Model):
-    TYPE_CHOICES = [("event", "Event"), ("task", "Task")]
-    STATUS_CHOICES = [("open", "Open"), ("done", "Done")]
-
-    type = models.CharField(max_length=5, choices=TYPE_CHOICES, default="event")
-    title = models.CharField(max_length=200)
-    location = models.CharField(max_length=200, blank=True)
-    notes = models.TextField(blank=True)
-    category = models.ForeignKey(
-        Category, null=True, blank=True, on_delete=models.SET_NULL
-    )
-    date = models.DateField()
-    all_day = models.BooleanField(default=True)
-    start_time = models.TimeField(null=True, blank=True)
-    end_time = models.TimeField(null=True, blank=True)
-    status = models.CharField(max_length=4, choices=STATUS_CHOICES, default="open")
-    created_at = models.DateTimeField(auto_now_add=True)
-    client = models.ForeignKey(
-        Client,
-        on_delete=models.CASCADE,
-        related_name="items",
-        null=True,
-        blank=True,
-    )
-
-    class Meta:
-        ordering = ["date", "start_time"]
-
-    def __str__(self):
-        return f"{self.date}: {self.title}"
+if __name__ == "__main__":
+    main()
