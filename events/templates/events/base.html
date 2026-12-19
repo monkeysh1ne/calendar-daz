@@ -31,9 +31,24 @@
         <!--Navigation Items-->
         <div class="offcanvas-body">
           <ul class="navbar-nav ms-lg-auto">
-            <li class="nav-item"><a class="nav-link" href="{% url 'month_view' %}">Calendar</a></li>
-            <li class="nav-item"><a class="nav-link" href="{% url 'item_list' %}">List</a></li>
-            <li class="nav-item"><a class="nav-link" href="{% url 'item_create' %}">Add item</a></li>
+            <li class="nav-item dropdown">
+              <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">{% if current_client %}{{ current_client.name }}{% else %}All clients{% endif %}</a>
+              <ul class="dropdown-menu">
+                <li><a class="dropdown-item {% if not current_client %}active{% endif %}" href="{% url 'month_view' %}">All clients</a></li>
+                {% for c in nav_clients %}
+                  <li><a class="dropdown-item {% if c == current_client %}active{% endif %}" href="{% url 'client_month' c.pk %}">{{ c.name }}</a></li>
+                {% endfor %}
+              </ul>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="{% if current_client %}{% url 'client_month' current_client.pk %}{% else %}{% url 'month_view' %}{% endif %}">Calendar</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="{% if current_client %}{% url 'client_item_list' current_client.pk %}{% else %}{% url 'item_list' %}{% endif %}">List</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="{% url 'item_create' %}{% if current_client %}?client={{ current_client.pk }}{% endif %}">+ Add item</a>
+            </li>
             <li class="nav-item"><a class="nav-link" href="{% url 'category_list' %}">Categories</a></li>
             {% if user.is_staff %}
               <li class="nav-item"><a class="nav-link" href="{% url 'admin:index' %}">Admin</a></li>

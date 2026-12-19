@@ -22,9 +22,10 @@
 
 {% block content %}
   <div class="month-nav">
-    <a href="{% url 'month_view_for' prev_month.year prev_month.month %}">&larr; {{ prev_month|date:"F" }}</a>
+    <a href="{{ prev_url }}">&larr; {{ prev_month|date:"F" }}</a>
+    {% if client %}<div class="text-muted small">{{ client.name }}</div>{% endif %}
     <h1>{{ month_start|date:"F Y" }}</h1>
-    <a href="{% url 'month_view_for' next_month.year next_month.month %}">{{ next_month|date:"F" }} &rarr;</a>
+    <a href="{{ next_url }}">{{ next_month|date:"F" }} &rarr;</a>
   </div>
 
   <table>
@@ -42,7 +43,7 @@
             <td class="{% if not day.in_month %}other-month{% endif %} {% if day.is_today %}today{% endif %}">
               <div class="daynum">
                 <span>{{ day.date.day }}</span>
-                <a href="{% url 'item_create' %}?date={{ day.date|date:'Y-m-d' }}" title="Add item on this day">+</a>
+                <a href="{% url 'item_create' %}?date={{ day.date|date:'Y-m-d' }}{% if client %}&amp;client={{ client.pk }}{% endif %}" title="Add item on this day">+</a>
               </div>
               {% for item in day.items %}
                 <a class="entry {% if item.type == 'task' %}task{% endif %} {% if item.status == 'done' %}done{% endif %}" {% if item.category.color %}style="background: {{ item.category.color }};"{% endif %} href="{% url 'item_update' item.pk %}">

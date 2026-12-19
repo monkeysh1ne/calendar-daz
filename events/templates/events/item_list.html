@@ -13,7 +13,7 @@
 {% endblock %}
 
 {% block content %}
-  <h1>{{ SITE_NAME }}: Schedule View</h1>
+  <h1>{% if client %}{{ client.name }}{% else %}All items{% endif %}</h1>
 
   {% regroup items by date as day_list %}
   {% for day in day_list %}

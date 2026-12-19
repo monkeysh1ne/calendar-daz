@@ -12,4 +12,11 @@ urlpatterns = [
     path("categories/add/", views.category_create, name="category_create"),
     path("categories/<int:pk>/edit/", views.category_update, name="category_update"),
     path("categories/<int:pk>/delete/", views.category_delete, name="category_delete"),
+    path("clients/<int:client_id>/calendar/", views.month_view, name="client_month"),
+    path(
+        "clients/<int:client_id>/calendar/<int:year>/<int:month>/",
+        views.month_view,
+        name="client_month_for",
+    ),
+    path("clients/<int:client_id>/list/", views.item_list, name="client_item_list"),
 ]

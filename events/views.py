@@ -1,4 +1,5 @@
 from django.contrib.auth.decorators import login_required
+from django.urls import reverse
 import calendar
 from datetime import date, timedelta
 
@@ -7,27 +8,34 @@ from django.utils import timezone
 
 from django.shortcuts import render, redirect, get_object_or_404
 from .forms import CategoryForm, ItemForm
-from .models import Category, Item
+from .models import Category, Client, Item
+
+
+def get_client_or_404(user, client_id):
+    """Return the user's client, or None for the 'all clients' views."""
+    if client_id is None:
+        return None
+    return get_object_or_404(Client, pk=client_id, owner=user)
 
 
 @login_required
-def item_list(request):
+def item_list(request, client_id=None):
+    client = get_client_or_404(request.user, client_id)
     items = Item.objects.filter(client__owner=request.user).select_related(
         "category", "client"
     )
-    return render(request, "events/item_list.html", {"items": items})
+    if client:
+        items = items.filter(client=client)
+    return render(request, "events/item_list.html", {"items": items, "client": client})
 
 
 @login_required
 def item_create(request):
-    form = ItemForm(
-        request.POST or None,
-        initial={"date": request.GET.get("date")},
-        user=request.user,
-    )
+    initial = {"date": request.GET.get("date"), "client": request.GET.get("client")}
+    form = ItemForm(request.POST or None, initial=initial, user=request.user)
     if form.is_valid():
-        form.save()
-        return redirect("item_list")
+        item = form.save()
+        return redirect("client_month", client_id=item.client_id)
     return render(
         request, "events/item_form.html", {"form": form, "heading": "Add item"}
     )
@@ -38,8 +46,8 @@ def item_update(request, pk):
     item = get_object_or_404(Item, pk=pk, client__owner=request.user)
     form = ItemForm(request.POST or None, instance=item, user=request.user)
     if form.is_valid():
-        form.save()
-        return redirect("item_list")
+        item = form.save()
+        return redirect("client_month", client_id=item.client_id)
     return render(
         request, "events/item_form.html", {"form": form, "heading": "Edit item"}
     )
@@ -49,30 +57,32 @@ def item_update(request, pk):
 def item_delete(request, pk):
     item = get_object_or_404(Item, pk=pk, client__owner=request.user)
     if request.method == "POST":
+        client_id = item.client_id
         item.delete()
-        return redirect("item_list")
+        return redirect("client_month", client_id=client_id)
     return render(request, "events/item_confirm_delete.html", {"item": item})
 
 
 @login_required
-def month_view(request, year=None, month=None):
+def month_view(request, year=None, month=None, client_id=None):
+    client = get_client_or_404(request.user, client_id)
     today = timezone.localdate()
     year = year or today.year
     month = month or today.month
     if not (1 <= month <= 12 and 1900 <= year <= 2100):
         raise Http404("Month out of range")
 
-    # Weeks start on Monday (firstweekday=0). Each week is 7 date objects,
-    # including leading/trailing days from neighbouring months.
     weeks = calendar.Calendar(firstweekday=0).monthdatescalendar(year, month)
     first_shown = weeks[0][0]
     last_shown = weeks[-1][-1]
 
-    # One query for everything visible, then sort items into days.
     items = Item.objects.select_related("category", "client").filter(
         client__owner=request.user,
         date__range=(first_shown, last_shown),
     )
+    if client:
+        items = items.filter(client=client)
+
     by_date = {}
     for item in items:
         by_date.setdefault(item.date, []).append(item)
@@ -94,11 +104,25 @@ def month_view(request, year=None, month=None):
     prev_month = month_start - timedelta(days=1)
     next_month = (month_start + timedelta(days=32)).replace(day=1)
 
+    if client:
+        route, base = "client_month_for", {"client_id": client.pk}
+    else:
+        route, base = "month_view_for", {}
+    prev_url = reverse(
+        route, kwargs={**base, "year": prev_month.year, "month": prev_month.month}
+    )
+    next_url = reverse(
+        route, kwargs={**base, "year": next_month.year, "month": next_month.month}
+    )
+
     context = {
         "grid": grid,
+        "client": client,
         "month_start": month_start,
         "prev_month": prev_month,
         "next_month": next_month,
+        "prev_url": prev_url,
+        "next_url": next_url,
         "weekdays": ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
     }
     return render(request, "events/month.html", context)
