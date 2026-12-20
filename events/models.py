@@ -2,6 +2,24 @@ from django.db import models
 from django.conf import settings
 
 
+class Recurrence(models.Model):
+    FREQUENCY_CHOICES = [
+        ("daily", "Daily"),
+        ("weekly", "Weekly"),
+        ("monthly", "Monthly"),
+        ("yearly", "Yearly"),
+    ]
+
+    frequency = models.CharField(max_length=10, choices=FREQUENCY_CHOICES)
+    interval = models.PositiveSmallIntegerField(default=1)
+    end_date = models.DateField(null=True, blank=True)
+    count = models.PositiveSmallIntegerField(null=True, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return f"Every {self.interval} {self.frequency}"
+
+
 class Client(models.Model):
     owner = models.ForeignKey(
         settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="clients"
@@ -53,6 +71,13 @@ class Item(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
     client = models.ForeignKey(
         Client, on_delete=models.CASCADE, related_name="items", null=True, blank=True
+    )
+    series = models.ForeignKey(
+        Recurrence,
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="items",
     )
 
     class Meta:
