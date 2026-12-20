@@ -12,7 +12,7 @@
 {% endblock %}
 
 {% block content %}
-  <h1>{{ heading }}</h1>
+  <h1 class="d-flex align-items-center gap-2 py-4">{{ heading }} <i class="bi bi-calendar2-date"></i></h1>
   <form method="post">
     {% csrf_token %}
     {{ form.as_p }}

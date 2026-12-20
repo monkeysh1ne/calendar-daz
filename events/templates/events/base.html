@@ -30,7 +30,7 @@
         </div>
         <!--Navigation Items-->
         <div class="offcanvas-body">
-          <ul class="navbar-nav ms-lg-auto">
+          <ul class="navbar-nav nav-underline ms-lg-auto">
             <li class="nav-item dropdown">
               <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">{% if current_client %}{{ current_client.name }}{% else %}All clients{% endif %}</a>
               <ul class="dropdown-menu">
@@ -47,7 +47,7 @@
               <a class="nav-link" href="{% if current_client %}{% url 'client_item_list' current_client.pk %}{% else %}{% url 'item_list' %}{% endif %}">List</a>
             </li>
             <li class="nav-item">
-              <a class="nav-link" href="{% url 'item_create' %}{% if current_client %}?client={{ current_client.pk }}{% endif %}">+ Add item</a>
+              <a class="nav-link" href="{% url 'item_create' %}{% if current_client %}?client={{ current_client.pk }}{% endif %}">Add Item</a>
             </li>
             <li class="nav-item"><a class="nav-link" href="{% url 'category_list' %}">Categories</a></li>
             {% if user.is_staff %}

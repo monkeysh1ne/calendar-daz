@@ -37,7 +37,9 @@ def item_create(request):
         item = form.save()
         return redirect("client_month", client_id=item.client_id)
     return render(
-        request, "events/item_form.html", {"form": form, "heading": "Add item"}
+        request,
+        "events/item_form.html",
+        {"form": form, "heading": "Add Item"},
     )
 
 
