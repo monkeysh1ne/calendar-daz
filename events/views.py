@@ -7,7 +7,7 @@ from django.http import Http404
 from django.utils import timezone
 
 from django.shortcuts import render, redirect, get_object_or_404
-from .forms import CategoryForm, ItemForm
+from .forms import CategoryForm, ItemForm, ItemCreateForm
 from .models import Category, Client, Item
 
 
@@ -32,7 +32,7 @@ def item_list(request, client_id=None):
 @login_required
 def item_create(request):
     initial = {"date": request.GET.get("date"), "client": request.GET.get("client")}
-    form = ItemForm(request.POST or None, initial=initial, user=request.user)
+    form = ItemCreateForm(request.POST or None, initial=initial, user=request.user)
     if form.is_valid():
         item = form.save()
         return redirect("client_month", client_id=item.client_id)

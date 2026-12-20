@@ -1,5 +1,7 @@
 from django import forms
-from .models import Category, Client, Item
+from django.db import transaction
+from .models import Category, Client, Item, Recurrence
+from .recurrence import MAX_OCCURRENCES, build_dates
 
 
 # create a class for Items called ItemForm for storing items!
@@ -57,3 +59,99 @@ class CategoryForm(forms.ModelForm):
         model = Category
         fields = ["name", "color"]
         widgets = {"color": forms.TextInput(attrs={"type": "color"})}
+
+
+class ItemCreateForm(ItemForm):
+    FREQUENCY_CHOICES = [
+        ("daily", "day(s)"),
+        ("weekly", "week(s)"),
+        ("monthly", "month(s)"),
+        ("yearly", "year(s)"),
+    ]
+    END_CHOICES = [
+        ("until", "On a date"),
+        ("count", "After a number of occurrences"),
+    ]
+
+    repeats = forms.BooleanField(required=False, label="Repeats")
+    interval = forms.IntegerField(
+        required=False, min_value=1, max_value=99, initial=1, label="Repeat every"
+    )
+    frequency = forms.ChoiceField(
+        required=False, choices=FREQUENCY_CHOICES, initial="weekly", label="Period"
+    )
+    end_type = forms.ChoiceField(
+        required=False, choices=END_CHOICES, initial="until", label="Ends"
+    )
+    until = forms.DateField(
+        required=False,
+        widget=forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d"),
+        label="End date",
+    )
+    occurrences = forms.IntegerField(
+        required=False,
+        min_value=2,
+        max_value=MAX_OCCURRENCES,
+        label="Number of occurrences",
+    )
+
+    def clean(self):
+        cleaned = super().clean()
+        if not cleaned.get("repeats"):
+            return cleaned
+
+        start = cleaned.get("date")
+        if not start:
+            return cleaned  # the date field already reported its own error
+
+        end_type = cleaned.get("end_type") or "until"
+        until = cleaned.get("until")
+        occurrences = cleaned.get("occurrences")
+
+        if not cleaned.get("frequency"):
+            self.add_error("frequency", "Choose how often it repeats.")
+        if end_type == "until":
+            if not until:
+                self.add_error("until", "Choose an end date.")
+            elif until <= start:
+                self.add_error("until", "The end date must be after the first date.")
+        elif not occurrences:
+            self.add_error("occurrences", "Enter how many times it occurs.")
+        if self.errors:
+            return cleaned
+
+        dates = build_dates(
+            start,
+            cleaned["frequency"],
+            cleaned.get("interval") or 1,
+            until=until if end_type == "until" else None,
+            count=occurrences if end_type == "count" else None,
+        )
+        if len(dates) > MAX_OCCURRENCES:
+            raise forms.ValidationError(
+                f"That would create more than {MAX_OCCURRENCES} items. "
+                "Shorten the date range or repeat less often."
+            )
+        self._dates = dates
+        return cleaned
+
+    @transaction.atomic
+    def save(self, commit=True):
+        if not self.cleaned_data.get("repeats"):
+            return super().save(commit=commit)
+
+        end_type = self.cleaned_data.get("end_type") or "until"
+        series = Recurrence.objects.create(
+            frequency=self.cleaned_data["frequency"],
+            interval=self.cleaned_data.get("interval") or 1,
+            end_date=self.cleaned_data["until"] if end_type == "until" else None,
+            count=self.cleaned_data["occurrences"] if end_type == "count" else None,
+        )
+        item = super().save(commit=False)
+        item.series = series
+        for d in self._dates:
+            item.pk = None
+            item._state.adding = True
+            item.date = d
+            item.save()
+        return item

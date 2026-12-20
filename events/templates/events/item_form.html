@@ -37,5 +37,26 @@
 
     allDay.addEventListener("change", updateTimeFields);
     updateTimeFields();
+
+    const repeats = document.getElementById("id_repeats");
+    if (repeats) {
+      const rowOf = function (id) {
+        return document.getElementById(id).closest("p");
+      };
+      const endType = document.getElementById("id_end_type");
+
+      const updateRepeatFields = function () {
+        const on = repeats.checked;
+        ["id_interval", "id_frequency", "id_end_type"].forEach(function (id) {
+          rowOf(id).hidden = !on;
+        });
+        rowOf("id_until").hidden = !on || endType.value !== "until";
+        rowOf("id_occurrences").hidden = !on || endType.value !== "count";
+      };
+
+      repeats.addEventListener("change", updateRepeatFields);
+      endType.addEventListener("change", updateRepeatFields);
+      updateRepeatFields();
+    }
   </script>
 {% endblock %}
