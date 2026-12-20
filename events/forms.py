@@ -4,6 +4,21 @@ from .models import Category, Client, Item, Recurrence
 from .recurrence import MAX_OCCURRENCES, build_dates
 
 
+def bootstrapify(form):
+    """Add the right Bootstrap class to every field's widget."""
+    for field in form.fields.values():
+        widget = field.widget
+        if isinstance(widget, forms.CheckboxInput):
+            css = "form-check-input"
+        elif isinstance(widget, (forms.Select, forms.SelectMultiple)):
+            css = "form-select"
+        else:
+            css = "form-control"
+        existing = widget.attrs.get("class", "")
+        if "form-" not in existing:
+            widget.attrs["class"] = f"{existing} {css}".strip()
+
+
 # create a class for Items called ItemForm for storing items!
 class ItemForm(forms.ModelForm):
     class Meta:
@@ -33,6 +48,7 @@ class ItemForm(forms.ModelForm):
         self.fields["client"].required = True
         self.fields["client"].queryset = Client.objects.filter(owner=user)
         self.fields["category"].queryset = Category.objects.filter(owner=user)
+        bootstrapify(self)
 
     # create a class method that validates a form.
     def clean(self):
@@ -58,7 +74,15 @@ class CategoryForm(forms.ModelForm):
     class Meta:
         model = Category
         fields = ["name", "color"]
-        widgets = {"color": forms.TextInput(attrs={"type": "color"})}
+        widgets = {
+            "color": forms.TextInput(
+                attrs={"type": "color", "class": "form-control form-control-color"}
+            )
+        }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        bootstrapify(self)
 
 
 class ItemCreateForm(ItemForm):

@@ -13,20 +13,22 @@
 
 {% block content %}
   <h1 class="d-flex align-items-center gap-2 py-4">{{ heading }} <i class="bi bi-calendar2-date"></i></h1>
-  <form method="post">
-    {% csrf_token %}
-    {{ form.as_p }}
-    <button type="submit" class="btn btn-primary btn-sm">Save</button>
-    <a href="{% url 'item_list' %}">Cancel</a>
-  </form>
+  <div class="container py-4">
+    <form method="post">
+      {% csrf_token %}
+      {% include "events/_form_fields.html" %}
+      <button type="submit" class="btn btn-primary btn-sm">Save</button>
+      <a class="btn btn-outline-secondary href="{% url 'item_list' %}">Cancel</a>
+    </form>
+  </div>
 {% endblock %}
 
 {% block scripts %}
   <script>
     const allDay = document.getElementById("id_all_day");
     const timeRows = [
-      document.getElementById("id_start_time").closest("p"),
-      document.getElementById("id_end_time").closest("p"),
+      document.getElementById("id_start_time").closest(".mb-3"),
+      document.getElementById("id_end_time").closest(".mb-3"),
     ];
 
     function updateTimeFields() {
@@ -41,7 +43,7 @@
     const repeats = document.getElementById("id_repeats");
     if (repeats) {
       const rowOf = function (id) {
-        return document.getElementById(id).closest("p");
+        return document.getElementById(id).closest(".mb-3");
       };
       const endType = document.getElementById("id_end_type");
 
