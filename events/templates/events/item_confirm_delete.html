@@ -3,11 +3,26 @@
 {% block title %}Delete item{% endblock %}
 
 {% block content %}
-  <h1>Delete this item?</h1>
-  <p>{{ item.date }}: {{ item.title }}</p>
-  <form method="post">
-    {% csrf_token %}
-    <button type="submit">Yes, delete</button>
-    <a href="{% url 'item_list' %}">Cancel</a>
-  </form>
+  <div class="container py-4">
+    <h1 class="h3">Delete this item?</h1>
+    <p class="mb-3">{{ item.date|date:"l j F Y" }}: {{ item.title }}</p>
+
+    <form method="post">
+      {% csrf_token %}
+
+      {% if item.series_id %}
+        <div class="form-check mb-2">
+          <input class="form-check-input" type="radio" name="scope" id="scope-this" value="this" checked>
+          <label class="form-check-label" for="scope-this">This item only</label>
+        </div>
+        <div class="form-check mb-3">
+          <input class="form-check-input" type="radio" name="scope" id="scope-following" value="following">
+          <label class="form-check-label" for="scope-following">This and all following items ({{ following_count }} in total)</label>
+        </div>
+      {% endif %}
+
+      <button type="submit" class="btn btn-danger">Delete</button>
+      <a class="btn btn-outline-secondary" href="{% url 'client_month' item.client_id %}">Cancel</a>
+    </form>
+  </div>
 {% endblock %}

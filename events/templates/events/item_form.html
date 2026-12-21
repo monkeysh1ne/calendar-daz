@@ -18,7 +18,10 @@
       {% csrf_token %}
       {% include "events/_form_fields.html" %}
       <button type="submit" class="btn btn-primary btn-sm">Save</button>
-      <a class="btn btn-outline-secondary href="{% url 'item_list' %}">Cancel</a>
+      <a class="btn btn-secondary btn-sm" href="{% url 'item_list' %}">Cancel</a>
+      {% if form.instance.pk %}
+        <a class="btn btn-outline-danger" href="{% url 'item_delete' form.instance.pk %}">Delete</a>
+      {% endif %}
     </form>
   </div>
 {% endblock %}

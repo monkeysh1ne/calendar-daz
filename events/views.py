@@ -58,11 +58,31 @@ def item_update(request, pk):
 @login_required
 def item_delete(request, pk):
     item = get_object_or_404(Item, pk=pk, client__owner=request.user)
+    series = item.series
+
+    following_count = 0
+    if series:
+        following_count = Item.objects.filter(
+            series=series, date__gte=item.date, client__owner=request.user
+        ).count()
+
     if request.method == "POST":
         client_id = item.client_id
-        item.delete()
+        if series and request.POST.get("scope") == "following":
+            Item.objects.filter(
+                series=series, date__gte=item.date, client__owner=request.user
+            ).delete()
+        else:
+            item.delete()
+        if series and not series.items.exists():
+            series.delete()
         return redirect("client_month", client_id=client_id)
-    return render(request, "events/item_confirm_delete.html", {"item": item})
+
+    return render(
+        request,
+        "events/item_confirm_delete.html",
+        {"item": item, "following_count": following_count},
+    )
 
 
 @login_required

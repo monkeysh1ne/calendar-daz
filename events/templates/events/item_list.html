@@ -28,6 +28,7 @@
               {{ item.start_time|time:"g:i A" }} – {{ item.end_time|time:"g:i A" }}
             {% endif %}
           </span>
+          {% if item.series_id %}<i class="bi bi-arrow-repeat"></i> {% endif %}
           {{ item.title }}
           {% if item.category %}<span class="category" {% if item.category.color %}style="background: {{ item.category.color }};"{% endif %}>{{ item.category.name }}</span>{% endif %}
           <a href="{% url 'item_update' item.pk %}">Edit</a>

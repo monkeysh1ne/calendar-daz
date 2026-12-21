@@ -47,7 +47,7 @@
               </div>
               {% for item in day.items %}
                 <a class="entry {% if item.type == 'task' %}task{% endif %} {% if item.status == 'done' %}done{% endif %}" {% if item.category.color %}style="background: {{ item.category.color }};"{% endif %} href="{% url 'item_update' item.pk %}">
-                  {% if not item.all_day %}{{ item.start_time|time:"g:i A" }} {% endif %}{{ item.title }}
+                  {% if not item.all_day %}{{ item.start_time|time:"g:i A" }} {% endif %}{% if item.series_id %}<i class="bi bi-arrow-repeat"></i> {% endif %}{{ item.title }}
                 </a>
               {% endfor %}
             </td>
