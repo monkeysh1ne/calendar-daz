@@ -1,14 +1,30 @@
-from django.contrib.auth.decorators import login_required
-from django.urls import reverse
 import calendar
 from datetime import date, timedelta
 
+from django.contrib.auth.decorators import login_required
 from django.http import Http404
+from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
 from django.utils import timezone
+from django.utils.http import url_has_allowed_host_and_scheme
 
-from django.shortcuts import render, redirect, get_object_or_404
-from .forms import CategoryForm, ItemForm, ItemCreateForm
+from .forms import CategoryForm, ItemCreateForm, ItemForm
 from .models import Category, Client, Item
+
+
+# provides function to return to month in calendar view where
+# user came from, when user clicks 'Cancel' btn in Item page.
+# has built in security to ensure redirects only to my site.
+def get_next_url(request):
+    """Return a safe 'next' address from the request, or None."""
+    candidate = request.POST.get("next") or request.GET.get("next")
+    if candidate and url_has_allowed_host_and_scheme(
+        candidate,
+        allowed_hosts={request.get_host()},
+        require_https=request.is_secure(),
+    ):
+        return candidate
+    return None
 
 
 def get_client_or_404(user, client_id):
@@ -33,13 +49,21 @@ def item_list(request, client_id=None):
 def item_create(request):
     initial = {"date": request.GET.get("date"), "client": request.GET.get("client")}
     form = ItemCreateForm(request.POST or None, initial=initial, user=request.user)
+    next_url = get_next_url(request)
     if form.is_valid():
         item = form.save()
-        return redirect("client_month", client_id=item.client_id)
+        return redirect(
+            next_url or reverse("client_month", kwargs={"client_id": item.client_id})
+        )
     return render(
         request,
         "events/item_form.html",
-        {"form": form, "heading": "Add Item"},
+        {
+            "form": form,
+            "heading": "Add item",
+            "next_url": next_url,
+            "back_url": next_url or reverse("month_view"),
+        },
     )
 
 
@@ -47,11 +71,67 @@ def item_create(request):
 def item_update(request, pk):
     item = get_object_or_404(Item, pk=pk, client__owner=request.user)
     form = ItemForm(request.POST or None, instance=item, user=request.user)
+    next_url = get_next_url(request)
     if form.is_valid():
         item = form.save()
-        return redirect("client_month", client_id=item.client_id)
+        return redirect(
+            next_url or reverse("client_month", kwargs={"client_id": item.client_id})
+        )
     return render(
-        request, "events/item_form.html", {"form": form, "heading": "Edit item"}
+        request,
+        "events/item_form.html",
+        {
+            "form": form,
+            "heading": "Edit item",
+            "next_url": next_url,
+            "back_url": next_url
+            or reverse("client_month", kwargs={"client_id": item.client_id}),
+        },
+    )
+
+
+@login_required
+def item_create(request):
+    initial = {"date": request.GET.get("date"), "client": request.GET.get("client")}
+    form = ItemCreateForm(request.POST or None, initial=initial, user=request.user)
+    next_url = get_next_url(request)
+    if form.is_valid():
+        item = form.save()
+        return redirect(
+            next_url or reverse("client_month", kwargs={"client_id": item.client_id})
+        )
+    return render(
+        request,
+        "events/item_form.html",
+        {
+            "form": form,
+            "heading": "Add item",
+            "next_url": next_url,
+            "back_url": next_url or reverse("month_view"),
+        },
+    )
+
+
+@login_required
+def item_update(request, pk):
+    item = get_object_or_404(Item, pk=pk, client__owner=request.user)
+    form = ItemForm(request.POST or None, instance=item, user=request.user)
+    next_url = get_next_url(request)
+    if form.is_valid():
+        item = form.save()
+        return redirect(
+            next_url or reverse("client_month", kwargs={"client_id": item.client_id})
+        )
+    return render(
+        request,
+        "events/item_form.html",
+        {
+            "form": form,
+            "heading": "Edit item",
+            "next_url": next_url,
+            "back_url": next_url
+            or reverse("client_month", kwargs={"client_id": item.client_id}),
+        },
     )
 
 
