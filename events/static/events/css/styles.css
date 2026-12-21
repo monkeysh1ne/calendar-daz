@@ -28,5 +28,9 @@ img {
   font-size: 1.75rem;
 }
 
+#navMenuLabel {
+  background-color: #fff;
+}
+
 @media (min-width: 992px) {
 }

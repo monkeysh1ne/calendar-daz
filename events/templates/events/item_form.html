@@ -4,6 +4,7 @@
 
 {% block extra_head %}
   <style>
+    .container { background-color: #ccffff ; }
     p { margin: .8rem 0; }
     label { display: block; font-weight: 600; }
     input[type=text], textarea, select, input[type=date], input[type=time] { width: 100%; padding: .4rem; box-sizing: border-box; }
@@ -13,7 +14,7 @@
 
 {% block content %}
   <h1 class="d-flex align-items-center gap-2 py-4">{{ heading }} <i class="bi bi-calendar2-date"></i></h1>
-  <div class="container py-4">
+  <div class="container py-4 ">
     <form method="post">
       {% csrf_token %}
       {% include "events/_form_fields.html" %}
