@@ -202,6 +202,27 @@ def month_view(request, year=None, month=None, client_id=None):
         for week in weeks
     ]
 
+    # Phone layout: Sunday-first, blank cells outside the month, one dot per type
+    mobile_grid = []
+    for week in calendar.Calendar(firstweekday=6).monthdatescalendar(year, month):
+        row = []
+        for d in week:
+            if d.month != month:
+                row.append(None)
+                continue
+            day_items = by_date.get(d, [])
+            row.append(
+                {
+                    "date": d,
+                    "is_today": d == today,
+                    "has_event": any(i.type == "event" for i in day_items),
+                    "has_task": any(i.type == "task" for i in day_items),
+                }
+            )
+        mobile_grid.append(row)
+
+    agenda = [i for i in items if i.date.year == year and i.date.month == month]
+
     month_start = date(year, month, 1)
     prev_month = month_start - timedelta(days=1)
     next_month = (month_start + timedelta(days=32)).replace(day=1)
@@ -226,6 +247,9 @@ def month_view(request, year=None, month=None, client_id=None):
         "prev_url": prev_url,
         "next_url": next_url,
         "weekdays": ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
+        "mobile_grid": mobile_grid,
+        "mobile_weekdays": ["S", "M", "T", "W", "T", "F", "S"],
+        "agenda": agenda,
     }
     return render(request, "events/month.html", context)
 

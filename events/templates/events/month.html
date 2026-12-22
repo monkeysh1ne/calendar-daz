@@ -17,43 +17,124 @@
     .entry { display: block; font-size: .75rem; margin-top: .15rem; padding: 0 .25rem; background: #e6eefc; border-radius: .25rem; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; text-decoration: none; color: #123; }
     .entry.task { background: #e8f5e9; font-style: italic; }
     .entry.done { text-decoration: line-through; color: #777; }
+    .mm-header { display: grid; grid-template-columns: 2.5rem 1fr 2.5rem; align-items: center; margin-bottom: .75rem; }
+    .mm-chevron { color: #b5b5c3; font-size: 1.4rem; text-align: center; text-decoration: none; }
+    .mm-month { font-weight: 700; font-size: 1.5rem; line-height: 1.1; }
+    .mm-year { font-size: .85rem; }
+    .mm-client { font-size: .75rem; color: #6c757d; }
+
+    .mm-grid { width: 100%; table-layout: fixed; }
+    .mm-grid th { padding: .25rem 0; border: 0; background: none; text-align: center; font-size: .75rem; font-weight: 600; color: #b5b5c3; }
+    .mm-grid td { height: 3.4rem; padding: .25rem 0; border: 0; text-align: center; vertical-align: top; }
+    .mm-day { display: block; width: 2rem; height: 2rem; margin: 0 auto; border-radius: 50%; font-size: 1.05rem; font-weight: 700; line-height: 2rem; color: #1a1a2e; }
+    .mm-today { background: #e7f1ff; color: #0d6efd; }
+    .mm-dots { display: flex; justify-content: center; gap: .2rem; height: .5rem; margin-top: .15rem; }
+    .mm-dot { width: .4rem; height: .4rem; border-radius: 50%; }
+    .mm-dot-event { background: #000080; }
+    .mm-dot-task { background: #e00000; }
+
+    .mm-legend { display: flex; justify-content: center; gap: 1.5rem; margin: .5rem 0 1rem; padding-top: .5rem; border-top: 1px solid #eee; font-size: .8rem; }
+    .mm-event { color: #000080; }
+    .mm-task { color: #e00000; }
+
+    .mm-agenda { margin: 0; padding: 0 .25rem; }
+    .mm-entry { display: grid; grid-template-columns: 4.5rem 1fr; gap: .5rem; padding: .6rem 0; text-decoration: none; }
+    .mm-done .mm-entry-title { text-decoration: line-through; opacity: .6; }
   </style>
 {% endblock %}
 
 {% block content %}
-  <div class="month-nav">
-    <a href="{{ prev_url }}">&larr; {{ prev_month|date:"F" }}</a>
-    {% comment %} {% if client %}<div class="text-muted small">Client: {{ client.name }}</div>{% endif %} {% endcomment %}
-    <h1>{{ month_start|date:"F Y" }}</h1>
-    <a href="{{ next_url }}">{{ next_month|date:"F" }} &rarr;</a>
+  <div class="d-none d-md-block">
+    <div class="month-nav">
+      <a href="{{ prev_url }}">&larr; {{ prev_month|date:"F" }}</a>
+      {% comment %} {% if client %}<div class="text-muted small">Client: {{ client.name }}</div>{% endif %} {% endcomment %}
+      <h1>{{ month_start|date:"F Y" }}</h1>
+      <a href="{{ next_url }}">{{ next_month|date:"F" }} &rarr;</a>
+    </div>
+
+    <table>
+      <thead>
+        <tr>
+          {% for name in weekdays %}
+            <th>{{ name }}</th>
+          {% endfor %}
+        </tr>
+      </thead>
+      <tbody>
+        {% for week in grid %}
+          <tr>
+            {% for day in week %}
+              <td class="{% if not day.in_month %}other-month{% endif %} {% if day.is_today %}today{% endif %}">
+                <div class="daynum">
+                  <span>{{ day.date.day }}</span>
+                  <a href="{% url 'item_create' %}?date={{ day.date|date:'Y-m-d' }}{% if client %}&amp;client={{ client.pk }}{% endif %}&amp;next={{ request.get_full_path|urlencode:'' }}" title="Add item on this day">+</a>
+                </div>
+                {% for item in day.items %}
+                  <a class="entry {% if item.type == 'task' %}task{% endif %} {% if item.status == 'done' %}done{% endif %}" {% if item.category.color %}style="background: {{ item.category.color }};"{% endif %} href="{% url 'item_update' item.pk %}?next={{ request.get_full_path|urlencode:'' }}">
+                    {% if not item.all_day %}{{ item.start_time|time:"g:i A" }} {% endif %}{% if item.series_id %}<i class="bi bi-arrow-repeat"></i> {% endif %}{{ item.title }}
+                  </a>
+                {% endfor %}
+              </td>
+            {% endfor %}
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  
+  {% comment %} Mobile layout {% endcomment %}
+  <div class="d-md-none month-mobile">
+  <div class="mm-header">
+    <a class="mm-chevron" href="{{ prev_url }}" aria-label="Previous month"><i class="bi bi-chevron-left"></i></a>
+    <div class="text-center">
+      {% if client %}<div class="mm-client">{{ client.name }}</div>{% endif %}
+      <div class="mm-month">{{ month_start|date:"F" }}</div>
+      <div class="mm-year">{{ month_start|date:"Y" }}</div>
+    </div>
+    <a class="mm-chevron" href="{{ next_url }}" aria-label="Next month"><i class="bi bi-chevron-right"></i></a>
   </div>
 
-  <table>
+  <table class="mm-grid">
     <thead>
       <tr>
-        {% for name in weekdays %}
-          <th>{{ name }}</th>
-        {% endfor %}
+        {% for name in mobile_weekdays %}<th>{{ name }}</th>{% endfor %}
       </tr>
     </thead>
     <tbody>
-      {% for week in grid %}
+      {% for week in mobile_grid %}
         <tr>
           {% for day in week %}
-            <td class="{% if not day.in_month %}other-month{% endif %} {% if day.is_today %}today{% endif %}">
-              <div class="daynum">
-                <span>{{ day.date.day }}</span>
-                <a href="{% url 'item_create' %}?date={{ day.date|date:'Y-m-d' }}{% if client %}&amp;client={{ client.pk }}{% endif %}&amp;next={{ request.get_full_path|urlencode:'' }}" title="Add item on this day">+</a>
-              </div>
-              {% for item in day.items %}
-                <a class="entry {% if item.type == 'task' %}task{% endif %} {% if item.status == 'done' %}done{% endif %}" {% if item.category.color %}style="background: {{ item.category.color }};"{% endif %} href="{% url 'item_update' item.pk %}?next={{ request.get_full_path|urlencode:'' }}">
-                  {% if not item.all_day %}{{ item.start_time|time:"g:i A" }} {% endif %}{% if item.series_id %}<i class="bi bi-arrow-repeat"></i> {% endif %}{{ item.title }}
-                </a>
-              {% endfor %}
+            <td>
+              {% if day %}
+                <span class="mm-day {% if day.is_today %}mm-today{% endif %}">{{ day.date.day }}</span>
+                <span class="mm-dots">
+                  {% if day.has_event %}<span class="mm-dot mm-dot-event"></span>{% endif %}
+                  {% if day.has_task %}<span class="mm-dot mm-dot-task"></span>{% endif %}
+                </span>
+              {% endif %}
             </td>
           {% endfor %}
         </tr>
       {% endfor %}
     </tbody>
   </table>
+
+  <div class="mm-legend">
+    <span class="mm-event"><span class="mm-dot mm-dot-event d-inline-block me-1"></span>event</span>
+    <span class="mm-task"><span class="mm-dot mm-dot-task d-inline-block me-1"></span>task</span>
+  </div>
+
+  <ul class="mm-agenda list-unstyled">
+    {% for item in agenda %}
+      <li>
+        <a class="mm-entry {% if item.type == 'task' %}mm-task{% else %}mm-event{% endif %} {% if item.status == 'done' %}mm-done{% endif %}" href="{% url 'item_update' item.pk %}">
+          <span class="mm-entry-date">{% ifchanged item.date %}{{ item.date|date:"j M" }}{% endifchanged %}</span>
+          <span class="mm-entry-title">{{ item.title }}{% if not item.all_day %} {{ item.start_time|time:"g:iA"|lower }}{% endif %}</span>
+        </a>
+      </li>
+    {% empty %}
+      <li class="text-muted">Nothing scheduled this month.</li>
+    {% endfor %}
+  </ul>
+</div>
 {% endblock %}
