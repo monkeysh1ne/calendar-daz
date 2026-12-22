@@ -8,6 +8,7 @@ from django.urls import reverse
 from django.utils import timezone
 from django.utils.http import url_has_allowed_host_and_scheme
 
+from .colors import card_palette
 from .forms import CategoryForm, ItemCreateForm, ItemForm
 from .models import Category, Client, Item
 
@@ -177,6 +178,8 @@ def month_view(request, year=None, month=None, client_id=None):
         mobile_grid.append(row)
 
     agenda = [i for i in items if i.date.year == year and i.date.month == month]
+    for entry in agenda:
+        entry.card = card_palette(entry.category.color if entry.category else None)
 
     month_start = date(year, month, 1)
     prev_month = month_start - timedelta(days=1)

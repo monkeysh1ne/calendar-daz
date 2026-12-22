@@ -36,10 +36,18 @@
     .mm-legend { display: flex; justify-content: center; gap: 1.5rem; margin: .5rem 0 1rem; padding-top: .5rem; border-top: 1px solid #eee; font-size: .8rem; }
     .mm-event { color: #000080; }
     .mm-task { color: #e00000; }
-
-    .mm-agenda { margin: 0; padding: 0 .25rem; }
-    .mm-entry { display: grid; grid-template-columns: 4.5rem 1fr; gap: .5rem; padding: .6rem 0; text-decoration: none; }
-    .mm-done .mm-entry-title { text-decoration: line-through; opacity: .6; }
+    .mm-agenda { display: flex; flex-direction: column; gap: .9rem; margin: 0; padding: 0 .25rem; }
+    .mm-card { display: grid; grid-template-columns: 4.5rem 1fr; gap: .75rem; padding: .9rem 1rem; border-radius: 1.1rem; background: var(--bg); color: var(--ink); text-decoration: none; }
+    .mm-card-date { display: flex; flex-direction: column; line-height: 1.05; }
+    .mm-card-day { font-size: 2.4rem; font-weight: 500; }
+    .mm-card-mon { font-size: 2rem; font-weight: 500; }
+    .mm-card-main { display: flex; flex-direction: column; justify-content: space-between; gap: .75rem; min-width: 0; }
+    .mm-card-title { font-size: 1.15rem; line-height: 1.25; overflow-wrap: anywhere; }
+    .mm-card-foot { display: flex; align-items: center; justify-content: space-between; gap: .5rem; }
+    .mm-card-badge { display: inline-block; padding: .15rem .75rem; border-radius: 999px; background: var(--badge); color: var(--badge-ink); font-size: .9rem; }
+    .mm-card-time { font-size: 1.05rem; white-space: nowrap; }
+    .mm-card.mm-done { opacity: .6; }
+    .mm-card.mm-done .mm-card-title { text-decoration: line-through; }
   </style>
 {% endblock %}
 
@@ -127,9 +135,18 @@
   <ul class="mm-agenda list-unstyled">
     {% for item in agenda %}
       <li>
-        <a class="mm-entry {% if item.type == 'task' %}mm-task{% else %}mm-event{% endif %} {% if item.status == 'done' %}mm-done{% endif %}" {% if item.category.color %}style="background: {{ item.category.color }};"{% endif %} href="{% url 'item_update' item.pk %}?next={{ request.get_full_path|urlencode:'' }}">
-          <span class="mm-entry-date">{% ifchanged item.date %}{{ item.date|date:"j M" }}{% endifchanged %}</span>
-          <span class="mm-entry-title">{{ item.title }}{% if not item.all_day %} {{ item.start_time|time:"g:iA"|lower }}{% endif %}</span>
+        <a class="mm-card {% if item.status == 'done' %}mm-done{% endif %}" style="--bg: {{ item.card.bg }}; --ink: {{ item.card.ink }}; --badge: {{ item.card.badge }}; --badge-ink: {{ item.card.badge_ink }};" href="{% url 'item_update' item.pk %}?next={{ request.get_full_path|urlencode:'' }}">
+          <div class="mm-card-date">
+            <span class="mm-card-day">{{ item.date|date:"j" }}</span>
+            <span class="mm-card-mon">{{ item.date|date:"M" }}</span>
+          </div>
+          <div class="mm-card-main">
+            <div class="mm-card-title">{% if item.type == 'task' %}<i class="bi bi-check2-square"></i> {% endif %}{{ item.title }}</div>
+            <div class="mm-card-foot">
+              <span>{% if item.category %}<span class="mm-card-badge">{{ item.category.name }}</span>{% endif %}</span>
+              <span class="mm-card-time">{% if item.all_day %}All day{% else %}{{ item.start_time|time:"g:i A" }}{% endif %}</span>
+            </div>
+          </div>
         </a>
       </li>
     {% empty %}
