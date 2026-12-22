@@ -1,5 +1,6 @@
 from django import forms
 from django.db import transaction
+
 from .models import Category, Client, Item, Recurrence
 from .recurrence import MAX_OCCURRENCES, build_dates
 
@@ -24,19 +25,19 @@ class ItemForm(forms.ModelForm):
     class Meta:
         model = Item
         fields = [  # noqa: RUF012
-            "client",
-            "type",
-            "title",
-            "location",
-            "notes",
-            "category",
             "date",
             "all_day",
             "start_time",
             "end_time",
+            "title",
+            "type",
+            "category",
+            "location",
+            "notes",
+            "client",
             "status",
         ]
-        widgets = {
+        widgets = {  # noqa: RUF012
             "date": forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d"),
             "start_time": forms.TimeInput(attrs={"type": "time"}, format="%H:%M"),
             "end_time": forms.TimeInput(attrs={"type": "time"}, format="%H:%M"),
