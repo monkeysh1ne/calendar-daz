@@ -74,8 +74,8 @@ class ItemForm(forms.ModelForm):
 class CategoryForm(forms.ModelForm):
     class Meta:
         model = Category
-        fields = ["name", "color"]
-        widgets = {
+        fields = ["name", "color"]  # noqa: RUF012
+        widgets = {  # noqa: RUF012
             "color": forms.TextInput(
                 attrs={"type": "color", "class": "form-control form-control-color"}
             )
@@ -87,13 +87,13 @@ class CategoryForm(forms.ModelForm):
 
 
 class ItemCreateForm(ItemForm):
-    FREQUENCY_CHOICES = [
+    FREQUENCY_CHOICES = [  # noqa: RUF012
         ("daily", "day(s)"),
         ("weekly", "week(s)"),
         ("monthly", "month(s)"),
         ("yearly", "year(s)"),
     ]
-    END_CHOICES = [
+    END_CHOICES = [  # noqa: RUF012
         ("until", "On a date"),
         ("count", "After a number of occurrences"),
     ]
