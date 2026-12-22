@@ -127,7 +127,7 @@
   <ul class="mm-agenda list-unstyled">
     {% for item in agenda %}
       <li>
-        <a class="mm-entry {% if item.type == 'task' %}mm-task{% else %}mm-event{% endif %} {% if item.status == 'done' %}mm-done{% endif %}" href="{% url 'item_update' item.pk %}">
+        <a class="mm-entry {% if item.type == 'task' %}mm-task{% else %}mm-event{% endif %} {% if item.status == 'done' %}mm-done{% endif %}" href="{% url 'item_update' item.pk %}?next={{ request.get_full_path|urlencode:'' }}">
           <span class="mm-entry-date">{% ifchanged item.date %}{{ item.date|date:"j M" }}{% endifchanged %}</span>
           <span class="mm-entry-title">{{ item.title }}{% if not item.all_day %} {{ item.start_time|time:"g:iA"|lower }}{% endif %}</span>
         </a>
