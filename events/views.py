@@ -91,51 +91,6 @@ def item_update(request, pk):
 
 
 @login_required
-def item_create(request):
-    initial = {"date": request.GET.get("date"), "client": request.GET.get("client")}
-    form = ItemCreateForm(request.POST or None, initial=initial, user=request.user)
-    next_url = get_next_url(request)
-    if form.is_valid():
-        item = form.save()
-        return redirect(
-            next_url or reverse("client_month", kwargs={"client_id": item.client_id})
-        )
-    return render(
-        request,
-        "events/item_form.html",
-        {
-            "form": form,
-            "heading": "Add item",
-            "next_url": next_url,
-            "back_url": next_url or reverse("month_view"),
-        },
-    )
-
-
-@login_required
-def item_update(request, pk):
-    item = get_object_or_404(Item, pk=pk, client__owner=request.user)
-    form = ItemForm(request.POST or None, instance=item, user=request.user)
-    next_url = get_next_url(request)
-    if form.is_valid():
-        item = form.save()
-        return redirect(
-            next_url or reverse("client_month", kwargs={"client_id": item.client_id})
-        )
-    return render(
-        request,
-        "events/item_form.html",
-        {
-            "form": form,
-            "heading": "Edit item",
-            "next_url": next_url,
-            "back_url": next_url
-            or reverse("client_month", kwargs={"client_id": item.client_id}),
-        },
-    )
-
-
-@login_required
 def item_delete(request, pk):
     item = get_object_or_404(Item, pk=pk, client__owner=request.user)
     series = item.series
