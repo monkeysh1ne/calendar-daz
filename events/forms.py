@@ -20,6 +20,15 @@ def bootstrapify(form):
             widget.attrs["class"] = f"{existing} {css}".strip()
 
 
+def time_choices(step_minutes=15):
+    choices = [("", "--:--")]
+    for minutes in range(0, 24 * 60, step_minutes):
+        hour, minute = divmod(minutes, 60)
+        label = f"{(hour % 12) or 12}:{minute:02d} {'AM' if hour < 12 else 'PM'}"
+        choices.append((f"{hour:02d}:{minute:02d}:00", label))
+    return choices
+
+
 # create a class for Items called ItemForm for storing items!
 class ItemForm(forms.ModelForm):
     class Meta:
@@ -39,8 +48,8 @@ class ItemForm(forms.ModelForm):
         ]
         widgets = {  # noqa: RUF012
             "date": forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d"),
-            "start_time": forms.TimeInput(attrs={"type": "time"}, format="%H:%M"),
-            "end_time": forms.TimeInput(attrs={"type": "time"}, format="%H:%M"),
+            "start_time": forms.Select(choices=time_choices()),
+            "end_time": forms.Select(choices=time_choices()),
             "notes": forms.Textarea(attrs={"rows": 3}),
         }
 
