@@ -73,6 +73,7 @@ def item_update(request, pk):
     item = get_object_or_404(Item, pk=pk, client__owner=request.user)
     form = ItemForm(request.POST or None, instance=item, user=request.user)
     next_url = get_next_url(request)
+    fallback = reverse("client_month", kwargs={"client_id": item.client_id})
     if form.is_valid():
         item = form.save()
         return redirect(
@@ -95,6 +96,8 @@ def item_update(request, pk):
 def item_delete(request, pk):
     item = get_object_or_404(Item, pk=pk, client__owner=request.user)
     series = item.series
+    next_url = get_next_url(request)
+    fallback = reverse("client_month", kwargs={"client_id": item.client_id})
 
     following_count = 0
     if series:
@@ -103,7 +106,6 @@ def item_delete(request, pk):
         ).count()
 
     if request.method == "POST":
-        client_id = item.client_id
         if series and request.POST.get("scope") == "following":
             Item.objects.filter(
                 series=series, date__gte=item.date, client__owner=request.user
@@ -112,12 +114,17 @@ def item_delete(request, pk):
             item.delete()
         if series and not series.items.exists():
             series.delete()
-        return redirect("client_month", client_id=client_id)
+        return redirect(next_url or fallback)
 
     return render(
         request,
         "events/item_confirm_delete.html",
-        {"item": item, "following_count": following_count},
+        {
+            "item": item,
+            "following_count": following_count,
+            "next_url": next_url,
+            "back_url": next_url or fallback,
+        },
     )
 
 

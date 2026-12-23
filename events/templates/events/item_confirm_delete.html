@@ -9,7 +9,7 @@
 
     <form method="post">
       {% csrf_token %}
-
+      {% if next_url %}<input type="hidden" name="next" value="{{ next_url }}">{% endif %}
       {% if item.series_id %}
         <div class="form-check mb-2">
           <input class="form-check-input" type="radio" name="scope" id="scope-this" value="this" checked>
@@ -22,7 +22,7 @@
       {% endif %}
 
       <button type="submit" class="btn btn-danger">Delete</button>
-      <a class="btn btn-outline-secondary" href="{% url 'client_month' item.client_id %}">Cancel</a>
+      <a class="btn btn-outline-secondary" href="{{ back_url }}">Cancel</a>
     </form>
   </div>
 {% endblock %}

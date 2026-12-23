@@ -50,7 +50,7 @@
       <button type="submit" class="btn btn-primary btn-sm">Save</button>
       <a class="btn btn-secondary btn-sm" href="{{ back_url }}">Cancel</a>
       {% if form.instance.pk %}
-        <a class="btn btn-outline-danger" href="{% url 'item_delete' form.instance.pk %}">Delete</a>
+        <a class="btn btn-outline-danger" href="{% url 'item_delete' form.instance.pk %}{% if back_url %}?next={{ back_url|urlencode:'' }}{% endif %}">Delete</a>
       {% endif %}
     </form>
   </div>

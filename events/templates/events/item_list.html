@@ -32,8 +32,7 @@
           {{ item.title }}
           {% if item.category %}<span class="category" {% if item.category.color %}style="background: {{ item.category.color }};"{% endif %}>{{ item.category.name }}</span>{% endif %}
           <a href="{% url 'item_update' item.pk %}?next={{ request.get_full_path|urlencode:'' }}">Edit</a>
-          <a href="{% url 'item_delete' item.pk %}">Delete</a>
-        </li>
+          <a href="{% url 'item_delete' item.pk %}?next={{ request.get_full_path|urlencode:'' }}">Delete</a>        </li>
       {% endfor %}
     </ul>
   {% empty %}
