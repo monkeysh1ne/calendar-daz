@@ -10,6 +10,7 @@
     input[type=text], textarea, select, input[type=date], input[type=time] { width: 100%; padding: .4rem; box-sizing: border-box; }
     .errorlist { color: #b00020; padding-left: 1rem; }
   </style>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css">
 {% endblock %}
 
 {% block content %}
@@ -34,7 +35,14 @@
       {% include "events/_field.html" with field=form.title %}
       {% include "events/_field.html" with field=form.type %}
       {% include "events/_field.html" with field=form.category %}
-      {% include "events/_field.html" with field=form.location %}
+      <div class="mb-3 position-relative">
+        <label class="form-label" for="{{ form.location.id_for_label }}">{{ form.location.label }}</label>
+        {{ form.location }}
+        <div id="location-suggestions" class="list-group position-absolute w-100 shadow-sm" style="z-index: 1050;" hidden></div>
+        {% for error in form.location.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}{{ form.latitude }}{{ form.longitude }}
+        <div id="location-map" class="mt-2 rounded border" style="height: 14rem;" hidden></div>
+        <div id="location-status" class="form-text"></div>
+      </div>
       {% include "events/_field.html" with field=form.notes %}
       {% include "events/_field.html" with field=form.client %}
       {% include "events/_field.html" with field=form.status %}
@@ -59,7 +67,122 @@
 {% endblock %}
 
 {% block scripts %}
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script>
   <script>
+  (function () {
+    const input = document.getElementById("id_location");
+    const latField = document.getElementById("id_latitude");
+    const lonField = document.getElementById("id_longitude");
+    const list = document.getElementById("location-suggestions");
+    const mapDiv = document.getElementById("location-map");
+    const status = document.getElementById("location-status");
+    if (!input || !latField || !lonField || !window.L) return;
+
+    let map = null;
+    let marker = null;
+    let timer = null;
+    let controller = null;
+
+    function hideList() {
+      list.hidden = true;
+      list.replaceChildren();
+    }
+
+    function showMap(lat, lon) {
+      mapDiv.hidden = false;
+      if (!map) {
+        map = L.map(mapDiv, { scrollWheelZoom: false }).setView([lat, lon], 16);
+        L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+          maxZoom: 19,
+          referrerPolicy: "strict-origin-when-cross-origin",
+          attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+        }).addTo(map);
+        marker = L.marker([lat, lon]).addTo(map);
+      } else {
+        map.setView([lat, lon], 16);
+        marker.setLatLng([lat, lon]);
+      }
+      setTimeout(function () { map.invalidateSize(); }, 0);
+    }
+
+    function label(p) {
+      const street = [p.housenumber, p.street].filter(Boolean).join(" ");
+      const parts = [
+        p.name && p.name !== p.street ? p.name : null,
+        street,
+        p.city || p.locality || p.district,
+        p.state,
+        p.postcode,
+        p.country,
+      ].filter(Boolean);
+      return parts.filter(function (v, i) { return parts.indexOf(v) === i; }).join(", ");
+    }
+
+    function renderSuggestions(features) {
+      hideList();
+      if (!features.length) return;
+      features.forEach(function (f) {
+        const text = label(f.properties);
+        const lon = f.geometry.coordinates[0];
+        const lat = f.geometry.coordinates[1];
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "list-group-item list-group-item-action";
+        button.textContent = text;
+        button.addEventListener("click", function () {
+          input.value = text;
+          latField.value = lat.toFixed(6);
+          lonField.value = lon.toFixed(6);
+          status.textContent = "";
+          hideList();
+          showMap(lat, lon);
+        });
+        list.appendChild(button);
+      });
+      list.hidden = false;
+    }
+
+    async function search(query) {
+      if (controller) controller.abort();
+      controller = new AbortController();
+      const url = "https://photon.komoot.io/api/?limit=5&lang=en&q=" + encodeURIComponent(query);
+      try {
+        const response = await fetch(url, { signal: controller.signal });
+        if (!response.ok) throw new Error("Search failed");
+        const data = await response.json();
+        status.textContent = "";
+        renderSuggestions(data.features || []);
+      } catch (err) {
+        if (err.name === "AbortError") return;
+        hideList();
+        status.textContent = "Address suggestions aren't available right now. You can still type the location.";
+      }
+    }
+
+    input.addEventListener("input", function () {
+      latField.value = "";
+      lonField.value = "";
+      mapDiv.hidden = true;
+      clearTimeout(timer);
+      const query = input.value.trim();
+      if (query.length < 3) {
+        hideList();
+        return;
+      }
+      timer = setTimeout(function () { search(query); }, 400);
+    });
+
+    document.addEventListener("click", function (event) {
+      if (!list.contains(event.target) && event.target !== input) hideList();
+    });
+    input.addEventListener("keydown", function (event) {
+      if (event.key === "Escape") hideList();
+    });
+
+    if (latField.value && lonField.value) {
+      showMap(parseFloat(latField.value), parseFloat(lonField.value));
+    }
+  })();
     const allDay = document.getElementById("id_all_day");
     const timeRows = [
       document.getElementById("id_start_time").closest(".mb-3"),

@@ -42,6 +42,8 @@ class ItemForm(forms.ModelForm):
             "type",
             "category",
             "location",
+            "latitude",
+            "longitude",
             "notes",
             "client",
             "status",
@@ -51,6 +53,14 @@ class ItemForm(forms.ModelForm):
             "start_time": forms.Select(choices=time_choices()),
             "end_time": forms.Select(choices=time_choices()),
             "notes": forms.Textarea(attrs={"rows": 3}),
+            "location": forms.TextInput(
+                attrs={
+                    "autocomplete": "off",
+                    "placeholder": "Start typing an address...",
+                }
+            ),
+            "latitude": forms.HiddenInput(),
+            "longitude": forms.HiddenInput(),
         }
 
     def __init__(self, *args, user, **kwargs):
@@ -63,6 +73,9 @@ class ItemForm(forms.ModelForm):
     # create a class method that validates a form.
     def clean(self):
         cleaned = super().clean()
+        if not cleaned.get("location"):
+            cleaned["latitude"] = None
+            cleaned["longitude"] = None
         if cleaned.get("all_day"):
             cleaned["start_time"] = None
             cleaned["end_time"] = None
@@ -198,6 +211,8 @@ SERIES_FIELDS = [
     "type",
     "category",
     "location",
+    "latitude",
+    "longitude",
     "notes",
     "all_day",
     "start_time",
