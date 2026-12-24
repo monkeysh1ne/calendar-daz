@@ -38,20 +38,22 @@
       {% include "events/_field.html" with field=form.notes %}
       {% include "events/_field.html" with field=form.client %}
       {% include "events/_field.html" with field=form.status %}
-
+      {% if form.scope %}{% include "events/_field.html" with field=form.scope %}{% endif %}
       {% if form.repeats %}
-        {% include "events/_field.html" with field=form.repeats %}
-        {% include "events/_field.html" with field=form.interval %}
-        {% include "events/_field.html" with field=form.frequency %}
-        {% include "events/_field.html" with field=form.end_type %}
-        {% include "events/_field.html" with field=form.until %}
-        {% include "events/_field.html" with field=form.occurrences %}
+      {% include "events/_field.html" with field=form.repeats %}
+      {% include "events/_field.html" with field=form.interval %}
+      {% include "events/_field.html" with field=form.frequency %}
+      {% include "events/_field.html" with field=form.end_type %}
+      {% include "events/_field.html" with field=form.until %}
+      {% include "events/_field.html" with field=form.occurrences %}
       {% endif %}
-      <button type="submit" class="btn btn-primary btn-sm">Save</button>
-      <a class="btn btn-secondary btn-sm" href="{{ back_url }}">Cancel</a>
-      {% if form.instance.pk %}
-        <a class="btn btn-outline-danger" href="{% url 'item_delete' form.instance.pk %}{% if back_url %}?next={{ back_url|urlencode:'' }}{% endif %}">Delete</a>
-      {% endif %}
+      <div class="d-flex align-items-center gap-2">
+        <button type="submit" class="btn btn-primary">Save</button>
+        <a class="btn btn-outline-secondary" href="{{ back_url }}">Cancel</a>
+        {% if form.instance.pk %}
+          <a class="btn btn-danger ms-auto" href="{% url 'item_delete' form.instance.pk %}{% if back_url %}?next={{ back_url|urlencode:'' }}{% endif %}">Delete</a>
+        {% endif %}
+      </div>
     </form>
   </div>
 {% endblock %}

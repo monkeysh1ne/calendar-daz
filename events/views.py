@@ -9,7 +9,7 @@ from django.utils import timezone
 from django.utils.http import url_has_allowed_host_and_scheme
 
 from .colors import card_palette
-from .forms import CategoryForm, ItemCreateForm, ItemForm
+from .forms import CategoryForm, ItemCreateForm, ItemEditForm, ItemForm
 from .models import Category, Client, Item
 
 
@@ -71,7 +71,7 @@ def item_create(request):
 @login_required
 def item_update(request, pk):
     item = get_object_or_404(Item, pk=pk, client__owner=request.user)
-    form = ItemForm(request.POST or None, instance=item, user=request.user)
+    form = ItemEditForm(request.POST or None, instance=item, user=request.user)
     next_url = get_next_url(request)
     fallback = reverse("client_month", kwargs={"client_id": item.client_id})
     if form.is_valid():

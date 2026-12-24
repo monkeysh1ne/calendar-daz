@@ -189,3 +189,61 @@ class ItemCreateForm(ItemForm):
             item.date = d
             item.save()
         return item
+
+
+# Fields copied to later occurrences when "this and all following" is chosen.
+# The date is deliberately left out, and so is the client.
+SERIES_FIELDS = [
+    "title",
+    "type",
+    "category",
+    "location",
+    "notes",
+    "all_day",
+    "start_time",
+    "end_time",
+    "status",
+]
+
+
+class ItemEditForm(ItemForm):
+    scope = forms.ChoiceField(
+        required=False,
+        choices=[("this", "This item only")],
+        label="Apply changes to",
+    )
+
+    def __init__(self, *args, user, **kwargs):
+        super().__init__(*args, user=user, **kwargs)
+        self._user = user
+        item = self.instance
+        if item.pk and item.series_id:
+            following = Item.objects.filter(
+                series=item.series, date__gte=item.date, client__owner=user
+            ).count()
+            self.fields["scope"].choices = [
+                ("this", "This item only"),
+                ("following", f"This and all following items ({following})"),
+            ]
+        else:
+            del self.fields["scope"]
+
+    def clean(self):
+        cleaned = super().clean()
+        if cleaned.get("scope") == "following" and "date" in self.changed_data:
+            self.add_error(
+                "scope",
+                "A new date can only be applied to one item. "
+                "Choose 'This item only' to move it.",
+            )
+        return cleaned
+
+    @transaction.atomic
+    def save(self, commit=True):
+        item = super().save(commit=commit)
+        if self.cleaned_data.get("scope") == "following" and item.series_id:
+            changes = {name: getattr(item, name) for name in SERIES_FIELDS}
+            Item.objects.filter(
+                series=item.series, date__gt=item.date, client__owner=self._user
+            ).update(**changes)
+        return item
