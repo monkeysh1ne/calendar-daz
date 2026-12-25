@@ -25,7 +25,7 @@ PRODUCTION = "DJANGO_SECRET_KEY" in os.environ
 
 if PRODUCTION:
     SECRET_KEY = os.environ["DJANGO_SECRET_KEY"]
-    DEBUG = False
+    DEBUG = True
 else:
     SECRET_KEY = "dev-only-key-not-for-production"
     DEBUG = os.environ.get("DJANGO_DEBUG", "1") != "0"
@@ -101,6 +101,7 @@ AUTH_PASSWORD_VALIDATORS = [
     },
     {
         "NAME": "django.contrib.auth.password_validation.MinimumLengthValidator",
+        "OPTIONS": {"min_length": 12},
     },
     {
         "NAME": "django.contrib.auth.password_validation.CommonPasswordValidator",
@@ -147,6 +148,8 @@ STATIC_ROOT = BASE_DIR / "staticfiles"
 if PRODUCTION:
     SESSION_COOKIE_SECURE = True
     CSRF_COOKIE_SECURE = True
+    SECURE_HSTS_SECONDS = 3600
+    SESSION_COOKIE_AGE = 60 * 60 * 24
 
 SITE_NAME = "Calendar-Daz"
 SITE_OWNER = "Daz"

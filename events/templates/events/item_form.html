@@ -118,6 +118,7 @@
       return parts.filter(function (v, i) { return parts.indexOf(v) === i; }).join(", ");
     }
 
+    {% comment %} show dynamic list of suggested addresses based on user input then display user selected map using Leaflets {% endcomment %}
     function renderSuggestions(features) {
       hideList();
       if (!features.length) return;
